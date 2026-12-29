@@ -3,1107 +3,1447 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jadwal Sekolah Pro — Cloud Real-Time</title>
+  <title>Jadwal Sekolah Pro — Sistem Penjadwalan Online</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
-    .nav-active { background-color: #1d4ed8; color: #ffffff; box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25); }
-    .nav-mobile-active { color: #1d4ed8; font-weight: 700; }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.5; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
     }
-    .pulse-dot { animation: pulseDot 1.8s infinite; }
 
-    /* Mode Cetak Profesional */
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Animasi Toast */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+
+    /* Pengaturan Cetak (Print) */
     @media print {
-      body { background: #ffffff !important; }
-      .no-print { display: none !important; }
-      main { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+      }
+      th, td {
+        border: 1px solid #94a3b8 !important;
+        padding: 6px 8px !important;
+        font-size: 11px !important;
+      }
     }
   </style>
 </head>
-<body class="text-slate-800 antialiased pb-20 md:pb-0">
+<body class="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-900">
 
-  <!-- LAYOUT UTAMA -->
-  <div class="flex min-h-screen">
-
-    <!-- SIDEBAR DESKTOP -->
-    <aside class="no-print hidden md:flex md:flex-col w-64 bg-slate-900 text-slate-200 fixed inset-y-0 left-0 z-30 shadow-xl">
-      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg">
-          <i class="fa-solid fa-calendar-days text-lg"></i>
-        </div>
-        <div>
-          <h1 class="font-extrabold text-white leading-tight tracking-tight">Jadwal Pro</h1>
-          <p class="text-[11px] text-slate-400">Cloud Live Sync 4 dtk</p>
-        </div>
+  <!-- ==================== SIDEBAR DESKTOP ==================== -->
+  <aside class="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-slate-100 border-r border-slate-800 z-30">
+    <!-- Brand -->
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-800">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-900/40 shrink-0">
+        <i data-lucide="calendar-clock" class="w-6 h-6 text-white"></i>
       </div>
-
-      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto custom-scroll" id="desktopNav">
-        <button onclick="switchTab('mapel')" data-tab="mapel" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
-          <i class="fa-solid fa-book w-5 text-center"></i> 1. Data Mapel
-        </button>
-        <button onclick="switchTab('kelas')" data-tab="kelas" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
-          <i class="fa-solid fa-door-open w-5 text-center"></i> 2. Data Kelas
-        </button>
-        <button onclick="switchTab('guru')" data-tab="guru" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
-          <i class="fa-solid fa-chalkboard-user w-5 text-center"></i> 3. Data Guru
-        </button>
-        <div class="pt-3 pb-1 px-3 text-[11px] uppercase tracking-wider text-slate-500 font-bold">Penjadwalan</div>
-        <button onclick="switchTab('jadwalSekolah')" data-tab="jadwalSekolah" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
-          <i class="fa-solid fa-table-cells w-5 text-center"></i> 4. Jadwal Sekolah
-        </button>
-        <button onclick="switchTab('jadwalKelas')" data-tab="jadwalKelas" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
-          <i class="fa-solid fa-users-rectangle w-5 text-center"></i> 5. Jadwal Kelas
-        </button>
-        <button onclick="switchTab('jadwalGuru')" data-tab="jadwalGuru" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition hover:bg-slate-800">
-          <i class="fa-solid fa-user-clock w-5 text-center"></i> 6. Jadwal Guru
-        </button>
-      </nav>
-
-      <!-- Status Sinkronisasi Desktop -->
-      <div class="p-4 border-t border-slate-800 bg-slate-950/50">
-        <div class="flex items-center gap-2 text-xs font-semibold" id="syncBadgeDesktop">
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot"></span>
-          <span class="text-slate-300">Menghubungkan...</span>
-        </div>
-        <p class="text-[11px] text-slate-500 mt-1" id="lastSyncDesktop">Pembaruan otomatis 4 detik</p>
+      <div class="min-w-0">
+        <h1 class="font-bold text-base tracking-tight text-white truncate">Jadwal Sekolah Pro</h1>
+        <p class="text-xs text-slate-400 truncate">Cloud Auto-Sync</p>
       </div>
-    </aside>
+    </div>
 
-    <!-- KONTEN UTAMA -->
-    <div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+    <!-- Menu Navigasi Desktop -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="desktop-nav">
+      <button onclick="switchTab('mapel')" data-tab="mapel" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="book-open" class="w-5 h-5 shrink-0"></i>
+        <span>Mata Pelajaran</span>
+      </button>
+      <button onclick="switchTab('kelas')" data-tab="kelas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="school" class="w-5 h-5 shrink-0"></i>
+        <span>Data Kelas</span>
+      </button>
+      <button onclick="switchTab('guru')" data-tab="guru" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+        <span>Data Guru</span>
+      </button>
+      <div class="pt-3 pb-1 px-3.5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Penjadwalan</p>
+      </div>
+      <button onclick="switchTab('jadwal-sekolah')" data-tab="jadwal-sekolah" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="calendar-range" class="w-5 h-5 shrink-0"></i>
+        <span>Jadwal Sekolah</span>
+      </button>
+      <button onclick="switchTab('jadwal-kelas')" data-tab="jadwal-kelas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="layout-grid" class="w-5 h-5 shrink-0"></i>
+        <span>Jadwal Kelas</span>
+      </button>
+      <button onclick="switchTab('jadwal-guru')" data-tab="jadwal-guru" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white">
+        <i data-lucide="user-check" class="w-5 h-5 shrink-0"></i>
+        <span>Jadwal Guru</span>
+      </button>
+    </nav>
 
-      <!-- TOPBAR MOBILE & RINGKASAN -->
-      <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="md:hidden w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white">
-            <i class="fa-solid fa-calendar-days text-sm"></i>
+    <!-- Footer Sidebar -->
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <i data-lucide="cloud" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+        <span>Mode Online Murni (Tanpa Penyimpanan Lokal)</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
+
+    <!-- Top Header -->
+    <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-sm">
+            <i data-lucide="calendar-clock" class="w-5 h-5 text-white"></i>
           </div>
           <div>
-            <h2 id="pageTitle" class="font-bold text-slate-900 text-base md:text-lg leading-tight">1. Data Mata Pelajaran</h2>
-            <p class="text-[11px] text-slate-500 hidden sm:block">Multi-perangkat &bull; Tanpa penyimpanan lokal &bull; Auto-sync Spreadsheet</p>
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Mata Pelajaran</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Kelola daftar mata pelajaran sekolah secara real-time</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <!-- Status Mobile -->
-          <div id="syncBadgeMobile" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold">
-            <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
-            <span class="hidden sm:inline">Menghubungkan</span>
-            <span class="sm:hidden">Sync</span>
-          </div>
-          <button onclick="window.print()" title="Cetak Halaman" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-print"></i> <span class="hidden sm:inline">Cetak</span>
-          </button>
+        <!-- Status Sinkronisasi Real-Time -->
+        <div id="sync-status-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span id="sync-text">Menghubungkan...</span>
         </div>
-      </header>
-
-      <!-- PERINGATAN JIKA URL BELUM DIISI -->
-      <div id="urlWarningBanner" class="no-print hidden m-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
-        <div class="font-bold flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> URL Google Apps Script Belum Ditanam!</div>
-        <p class="mt-1 text-xs">Buka file HTML ini, lalu ganti nilai konstanta <code class="bg-rose-100 px-1.5 py-0.5 rounded font-mono">GAS_WEB_APP_URL</code> dengan URL Deployment Web App Google Apps Script Anda.</p>
       </div>
+    </header>
 
-      <!-- AREA VIEW DINAMIS -->
-      <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6">
+    <!-- Banner Peringatan Jika URL GAS Belum Diisi -->
+    <div id="gas-warning-banner" class="no-print hidden bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-3">
+      <div class="max-w-7xl mx-auto flex items-start gap-3 text-amber-900 text-xs sm:text-sm">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+        <div>
+          <p class="font-semibold">URL Deployment Google Apps Script Belum Ditanam!</p>
+          <p class="text-amber-800 mt-0.5">
+            Buka file HTML ini di editor teks, lalu ganti nilai konstanta <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">GAS_WEB_APP_URL</code> di baris paling atas tag <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-xs">&lt;script&gt;</code> dengan URL Web App Deployment Anda (<code class="font-mono text-xs">https://script.google.com/macros/s/.../exec</code>). Sinkronisasi otomatis dijeda sementara agar tidak terjadi error.
+          </p>
+        </div>
+      </div>
+    </div>
 
-        <!-- KARTU STATISTIK RINGKAS -->
-        <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Total Mapel</p>
-              <p id="statMapel" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-book"></i></div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Total Kelas</p>
-              <p id="statKelas" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-door-open"></i></div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Total Guru</p>
-              <p id="statGuru" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-chalkboard-user"></i></div>
-          </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <p class="text-xs text-slate-500 font-medium">Sesi Jadwal</p>
-              <p id="statJadwal" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
-            </div>
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
-          </div>
-        </section>
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6">
 
-        <!-- ==================== TAB 1: MAPEL ==================== -->
-        <section id="tab-mapel" class="tab-panel space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-plus-circle text-blue-600"></i> <span id="mapelFormTitle">Tambah Mata Pelajaran</span>
+      <!-- Ringkasan Statistik -->
+      <section class="no-print grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500 truncate">Total Mapel</p>
+            <p id="stat-mapel" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="school" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500 truncate">Total Kelas</p>
+            <p id="stat-kelas" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500 truncate">Total Guru</p>
+            <p id="stat-guru" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-500 truncate">Slot Terisi</p>
+            <p id="stat-jadwal" class="text-xl font-bold text-slate-900">0</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 1. HALAMAN MAPEL ==================== -->
+      <section id="tab-mapel" class="tab-section space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Form Mapel -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm h-fit">
+            <h3 id="mapel-form-title" class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600"></i>
+              <span>Tambah Mata Pelajaran</span>
             </h3>
-            <form id="formMapel" onsubmit="handleMapelSubmit(event)" class="flex flex-col sm:flex-row gap-3">
-              <input type="hidden" id="mapelId" />
-              <input type="text" id="mapelNama" required placeholder="Contoh: Matematika, Bahasa Indonesia, IPA..."
-                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm" />
-              <div class="flex gap-2">
-                <button type="submit" id="btnSaveMapel" class="flex-1 sm:flex-none px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
-                </button>
-                <button type="button" id="btnCancelMapel" onclick="resetMapelForm()" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-semibold transition">
-                  Batal
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 class="font-bold text-slate-800 text-sm">Daftar Mata Pelajaran (Sheet: Mapel)</h3>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-                  <tr>
-                    <th class="px-4 py-3 w-14">No</th>
-                    <th class="px-4 py-3">Nama Mata Pelajaran</th>
-                    <th class="px-4 py-3 text-right w-32">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyMapel" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== TAB 2: KELAS ==================== -->
-        <section id="tab-kelas" class="tab-panel hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-plus-circle text-indigo-600"></i> <span id="kelasFormTitle">Tambah Kelas</span>
-            </h3>
-            <form id="formKelas" onsubmit="handleKelasSubmit(event)" class="flex flex-col sm:flex-row gap-3">
-              <input type="hidden" id="kelasId" />
-              <input type="text" id="kelasNama" required placeholder="Contoh: X IPA 1, VII A, XII TKJ 2..."
-                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
-              <div class="flex gap-2">
-                <button type="submit" id="btnSaveKelas" class="flex-1 sm:flex-none px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
-                </button>
-                <button type="button" id="btnCancelKelas" onclick="resetKelasForm()" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-semibold transition">
-                  Batal
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-100">
-              <h3 class="font-bold text-slate-800 text-sm">Daftar Kelas (Sheet: Kelas)</h3>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-                  <tr>
-                    <th class="px-4 py-3 w-14">No</th>
-                    <th class="px-4 py-3">Nama Kelas</th>
-                    <th class="px-4 py-3 text-right w-32">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyKelas" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== TAB 3: GURU ==================== -->
-        <section id="tab-guru" class="tab-panel hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
-              <i class="fa-solid fa-user-plus text-emerald-600"></i> <span id="guruFormTitle">Input Data Guru</span>
-            </h3>
-            <form id="formGuru" onsubmit="handleGuruSubmit(event)" class="space-y-4">
-              <input type="hidden" id="guruId" />
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
-                  <input type="text" id="guruNama" required placeholder="Contoh: Budi Santoso, S.Pd."
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">NIP *</label>
-                  <input type="text" id="guruNip" required placeholder="Contoh: 198504122010011005"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Mapel yang Diampu (Dropdown) *</label>
-                  <select id="guruMapel" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm bg-white">
-                    <option value="">-- Pilih Mapel --</option>
-                  </select>
-                </div>
-              </div>
-
+            <form id="form-mapel" onsubmit="handleSaveMapel(event)" class="space-y-4">
+              <input type="hidden" id="mapel-id" />
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <label class="text-xs font-semibold text-slate-600">Kelas yang Diampu (Checklist) *</label>
-                  <button type="button" onclick="toggleAllGuruKelas()" class="text-xs text-blue-600 hover:underline font-semibold">Pilih / Batal Semua</button>
-                </div>
-                <div id="guruKelasChecklist" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 max-h-48 overflow-y-auto custom-scroll">
-                  <p class="text-xs text-slate-400 col-span-full">Tambahkan data kelas terlebih dahulu.</p>
-                </div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Mata Pelajaran</label>
+                <input type="text" id="mapel-nama" required placeholder="Contoh: Matematika Wajib"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" />
               </div>
-
-              <div class="flex flex-wrap gap-2 pt-1">
-                <button type="submit" id="btnSaveGuru" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Guru
+              <div class="flex items-center gap-2">
+                <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span id="mapel-btn-text">Simpan Mapel</span>
                 </button>
-                <button type="button" id="btnCancelGuru" onclick="resetGuruForm()" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-semibold transition">
-                  Batal Edit
+                <button type="button" id="mapel-cancel-btn" onclick="resetMapelForm()" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+                  Batal
                 </button>
               </div>
             </form>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-100">
-              <h3 class="font-bold text-slate-800 text-sm">Daftar Guru (Sheet: Guru)</h3>
+          <!-- Daftar Mapel -->
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 class="text-base font-bold text-slate-900">Daftar Mata Pelajaran</h3>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-mapel" oninput="renderMapelList()" placeholder="Cari mapel..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-                  <tr>
-                    <th class="px-4 py-3 w-12">No</th>
-                    <th class="px-4 py-3">Nama Lengkap & NIP</th>
-                    <th class="px-4 py-3">Mapel</th>
-                    <th class="px-4 py-3">Kelas Diampu</th>
-                    <th class="px-4 py-3 text-right w-32">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyGuru" class="divide-y divide-slate-100"></tbody>
-              </table>
+            <div id="mapel-list" class="divide-y divide-slate-100">
+              <!-- Diisi oleh JS -->
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- ==================== TAB 4: JADWAL SEKOLAH ==================== -->
-        <section id="tab-jadwalSekolah" class="tab-panel hidden space-y-4">
+      <!-- ==================== 2. HALAMAN KELAS ==================== -->
+      <section id="tab-kelas" class="tab-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Form Kelas -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm h-fit">
+            <h3 id="kelas-form-title" class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i>
+              <span>Tambah Data Kelas</span>
+            </h3>
+            <form id="form-kelas" onsubmit="handleSaveKelas(event)" class="space-y-4">
+              <input type="hidden" id="kelas-id" />
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Kelas</label>
+                <input type="text" id="kelas-nama" required placeholder="Contoh: X IPA 1"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" />
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span id="kelas-btn-text">Simpan Kelas</span>
+                </button>
+                <button type="button" id="kelas-cancel-btn" onclick="resetKelasForm()" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
 
-          <!-- Switcher Mode Manual vs Otomatis -->
-          <div class="no-print grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Daftar Kelas -->
+          <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 class="text-base font-bold text-slate-900">Daftar Kelas</h3>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-kelas" oninput="renderKelasList()" placeholder="Cari kelas..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+            </div>
+            <div id="kelas-list" class="divide-y divide-slate-100">
+              <!-- Diisi oleh JS -->
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <!-- KARTU BUAT MANUAL -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
-                <i class="fa-solid fa-pen-to-square text-blue-600"></i> Buat Jadwal Secara Manual
+      <!-- ==================== 3. HALAMAN GURU ==================== -->
+      <section id="tab-guru" class="tab-section hidden space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- Form Guru -->
+          <div class="xl:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm h-fit">
+            <h3 id="guru-form-title" class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i>
+              <span>Tambah Data Guru</span>
+            </h3>
+            <form id="form-guru" onsubmit="handleSaveGuru(event)" class="space-y-4">
+              <input type="hidden" id="guru-id" />
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                <input type="text" id="guru-nama" required placeholder="Contoh: Drs. Budi Santoso, M.Pd."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">NIP</label>
+                <input type="text" id="guru-nip" required placeholder="Contoh: 198001012005011001"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mapel yang Diampu</label>
+                <select id="guru-mapel" required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                  <option value="">-- Pilih Mata Pelajaran --</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="block text-xs font-semibold text-slate-700">Kelas yang Diampu</label>
+                  <div class="flex items-center gap-2 text-xs">
+                    <button type="button" onclick="toggleAllGuruKelas(true)" class="text-indigo-600 hover:underline font-medium">Pilih Semua</button>
+                    <span class="text-slate-300">|</span>
+                    <button type="button" onclick="toggleAllGuruKelas(false)" class="text-slate-500 hover:underline">Batal Semua</button>
+                  </div>
+                </div>
+                <div id="guru-kelas-checklist" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-2 max-h-48 overflow-y-auto p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                  <!-- Diisi oleh JS -->
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span id="guru-btn-text">Simpan Guru</span>
+                </button>
+                <button type="button" id="guru-cancel-btn" onclick="resetGuruForm()" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-sm font-medium transition">
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Daftar Guru -->
+          <div class="xl:col-span-8 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h3 class="text-base font-bold text-slate-900">Daftar Guru & Penugasan</h3>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-guru" oninput="renderGuruList()" placeholder="Cari nama, NIP, mapel..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Tabel Desktop -->
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <th class="py-3 px-3">Guru & NIP</th>
+                    <th class="py-3 px-3">Mapel</th>
+                    <th class="py-3 px-3">Kelas Diampu</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="guru-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Diisi oleh JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Kartu Mobile -->
+            <div id="guru-cards-mobile" class="md:hidden space-y-3">
+              <!-- Diisi oleh JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. HALAMAN JADWAL SEKOLAH ==================== -->
+      <section id="tab-jadwal-sekolah" class="tab-section hidden space-y-5">
+        <!-- Panel Generator Otomatis -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i>
+                <span>Buat Jadwal Sekolah Secara Otomatis</span>
               </h3>
-              <form id="formJadwalManual" onsubmit="handleManualJadwalSubmit(event)" class="space-y-3">
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Hari</label>
-                    <select id="manHari" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-                      <option>Senin</option><option>Selasa</option><option>Rabu</option>
-                      <option>Kamis</option><option>Jumat</option><option>Sabtu</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Ke</label>
-                    <input type="number" id="manJamKe" min="1" max="15" value="1" required
-                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                  </div>
-                  <div class="col-span-2 sm:col-span-1">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu</label>
-                    <input type="text" id="manWaktu" value="07:00 - 07:45" required
-                      class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
-                    <select id="manKelas" onchange="filterManualGuruOptions()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Mapel</label>
-                    <select id="manMapel" onchange="filterManualGuruOptions()" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Guru</label>
-                    <select id="manGuru" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
-                  </div>
-                </div>
-
-                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition">
-                  <i class="fa-solid fa-plus mr-1"></i> Tambah ke Jadwal Sekolah
-                </button>
-              </form>
+              <p class="text-xs text-slate-500 mt-0.5">Algoritma cerdas anti-bentrok guru & kelas berdasarkan data Guru, Mapel, dan Kelas.</p>
             </div>
-
-            <!-- KARTU BUAT OTOMATIS -->
-            <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl shadow-md p-5 flex flex-col justify-between">
-              <div>
-                <h3 class="font-bold mb-1 flex items-center gap-2">
-                  <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Buat Jadwal Secara Otomatis
-                </h3>
-                <p class="text-xs text-slate-300 mb-3">Menyusun jadwal anti-bentrok untuk seluruh kelas berdasarkan data Guru (Mapel & Checklist Kelas), lalu otomatis mengisi sheet Jadwal Kelas & Jadwal Guru.</p>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
-                  <div>
-                    <label class="block text-[11px] text-slate-300 mb-1">Jam/Hari</label>
-                    <input type="number" id="autoJamPerHari" value="8" min="2" max="14" class="w-full px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-sm outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] text-slate-300 mb-1">JP/Mapel/Mgg</label>
-                    <input type="number" id="autoJpPerMapel" value="2" min="1" max="10" class="w-full px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-sm outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] text-slate-300 mb-1">Mulai</label>
-                    <input type="time" id="autoJamMulai" value="07:00" class="w-full px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-sm outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] text-slate-300 mb-1">Durasi (mnt)</label>
-                    <input type="number" id="autoDurasi" value="45" min="15" max="90" class="w-full px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-sm outline-none" />
-                  </div>
-                </div>
-
-                <div class="mb-4">
-                  <label class="block text-[11px] text-slate-300 mb-1.5">Hari Aktif:</label>
-                  <div class="flex flex-wrap gap-2 text-xs">
-                    <label class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="auto-hari" value="Senin" checked /> Senin</label>
-                    <label class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="auto-hari" value="Selasa" checked /> Selasa</label>
-                    <label class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="auto-hari" value="Rabu" checked /> Rabu</label>
-                    <label class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="auto-hari" value="Kamis" checked /> Kamis</label>
-                    <label class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="auto-hari" value="Jumat" checked /> Jumat</label>
-                    <label class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-lg cursor-pointer"><input type="checkbox" class="auto-hari" value="Sabtu" /> Sabtu</label>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex gap-2">
-                <button onclick="generateAutoSchedule()" class="flex-1 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-sm transition shadow-lg">
-                  <i class="fa-solid fa-bolt mr-1"></i> Generate Otomatis
-                </button>
-                <button onclick="clearAllSchedule()" class="px-4 py-2.5 bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 border border-rose-400/30 rounded-xl text-sm font-semibold transition" title="Kosongkan semua jadwal">
-                  <i class="fa-solid fa-trash-can"></i>
-                </button>
-              </div>
-            </div>
+            <button onclick="confirmClearAllJadwal()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>Kosongkan Semua Jadwal</span>
+            </button>
           </div>
 
-          <!-- TABEL MASTER JADWAL SEKOLAH -->
-          <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h3 class="font-bold text-slate-900 text-sm">Master Jadwal Sekolah (Sheet: Jadwal Sekolah)</h3>
-              <div class="no-print flex items-center gap-2">
-                <select id="filterMasterHari" onchange="renderJadwalSekolah()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-                  <option value="">Semua Hari</option>
-                  <option>Senin</option><option>Selasa</option><option>Rabu</option>
-                  <option>Kamis</option><option>Jumat</option><option>Sabtu</option>
-                </select>
-                <select id="filterMasterKelas" onchange="renderJadwalSekolah()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
-                  <option value="">Semua Kelas</option>
-                </select>
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-sm text-left">
-                <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
-                  <tr>
-                    <th class="px-4 py-3">Hari</th>
-                    <th class="px-4 py-3">Jam Ke</th>
-                    <th class="px-4 py-3">Waktu</th>
-                    <th class="px-4 py-3">Kelas</th>
-                    <th class="px-4 py-3">Mapel</th>
-                    <th class="px-4 py-3">Guru</th>
-                    <th class="no-print px-4 py-3 text-right">Hapus</th>
-                  </tr>
-                </thead>
-                <tbody id="tbodyJadwalSekolah" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== TAB 5: JADWAL KELAS ==================== -->
-        <section id="tab-jadwalKelas" class="tab-panel hidden space-y-4">
-          <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-              <h3 class="font-bold text-slate-900">Jadwal Pelajaran Per Kelas</h3>
-              <p class="text-xs text-slate-500">Terbentuk otomatis dari Jadwal Sekolah dan tersimpan di Sheet <span class="font-semibold">Jadwal Kelas</span>.</p>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Hari Aktif</label>
+              <select id="gen-hari" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="5">Senin – Jumat (5 Hari)</option>
+                <option value="6" selected>Senin – Sabtu (6 Hari)</option>
+              </select>
             </div>
-            <div class="w-full sm:w-64">
-              <select id="selectViewKelas" onchange="renderJadwalKelas()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah JP / Hari</label>
+              <select id="gen-jp-per-hari" onchange="renderJadwalSekolahMatrix()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="6">6 Jam Pelajaran</option>
+                <option value="7">7 Jam Pelajaran</option>
+                <option value="8" selected>8 Jam Pelajaran</option>
+                <option value="9">9 Jam Pelajaran</option>
+                <option value="10">10 Jam Pelajaran</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Mulai</label>
+              <input type="time" id="gen-jam-mulai" value="07:00" onchange="renderJadwalSekolahMatrix()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi / JP (Menit)</label>
+              <input type="number" id="gen-durasi" value="45" min="20" max="90" onchange="renderJadwalSekolahMatrix()"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Target JP / Minggu</label>
+              <input type="number" id="gen-target-jp" value="2" min="1" max="10"
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-indigo-500" title="Jumlah JP per minggu untuk setiap penugasan Guru-Kelas" />
+            </div>
+          </div>
+
+          <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <div id="gen-summary" class="text-xs text-slate-500">
+              Siap men-generate jadwal otomatis tanpa bentrok.
+            </div>
+            <button onclick="generateJadwalOtomatis()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>Generate Jadwal Otomatis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode Manual: Matriks Jadwal Sekolah -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="edit-3" class="w-5 h-5 text-indigo-600"></i>
+                <span>Editor Manual Matriks Jadwal Sekolah</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Klik sel mana saja pada tabel di bawah untuk menambah, mengubah, atau menghapus jadwal secara manual.</p>
+            </div>
+          </div>
+
+          <!-- Tab Hari -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4" id="jadwal-hari-tabs">
+            <!-- Diisi oleh JS -->
+          </div>
+
+          <!-- Tabel Matriks -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead id="jadwal-matrix-head" class="bg-slate-50 text-xs font-semibold text-slate-600 uppercase">
+                <!-- Diisi oleh JS -->
+              </thead>
+              <tbody id="jadwal-matrix-body" class="divide-y divide-slate-200 text-xs">
+                <!-- Diisi oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. HALAMAN JADWAL KELAS ==================== -->
+      <section id="tab-jadwal-kelas" class="tab-section hidden space-y-5">
+        <div class="print-container bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+              <label class="text-sm font-semibold text-slate-700 shrink-0">Pilih Kelas:</label>
+              <select id="select-jadwal-kelas" onchange="renderJadwalKelasView()"
+                class="w-full sm:w-64 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
                 <option value="">-- Pilih Kelas --</option>
               </select>
             </div>
+            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak Jadwal Kelas</span>
+            </button>
           </div>
 
-          <div id="containerJadwalKelas" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p class="text-center text-slate-400 text-sm py-8">Pilih kelas untuk melihat jadwal otomatis.</p>
+          <!-- Header Cetak -->
+          <div id="jadwal-kelas-header" class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- Diisi oleh JS -->
           </div>
-        </section>
 
-        <!-- ==================== TAB 6: JADWAL GURU ==================== -->
-        <section id="tab-jadwalGuru" class="tab-panel hidden space-y-4">
-          <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h3 class="font-bold text-slate-900">Jadwal Mengajar Per Guru</h3>
-              <p class="text-xs text-slate-500">Terbentuk otomatis dari Jadwal Sekolah dan tersimpan di Sheet <span class="font-semibold">Jadwal Guru</span>.</p>
-            </div>
-            <div class="w-full sm:w-72">
-              <select id="selectViewGuru" onchange="renderJadwalGuru()" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none">
+          <!-- Tabel Jadwal Kelas -->
+          <div id="jadwal-kelas-content" class="overflow-x-auto">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. HALAMAN JADWAL GURU ==================== -->
+      <section id="tab-jadwal-guru" class="tab-section hidden space-y-5">
+        <div class="print-container bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+          <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+              <label class="text-sm font-semibold text-slate-700 shrink-0">Pilih Guru:</label>
+              <select id="select-jadwal-guru" onchange="renderJadwalGuruView()"
+                class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
                 <option value="">-- Pilih Guru --</option>
               </select>
             </div>
+            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Cetak Jadwal Guru</span>
+            </button>
           </div>
 
-          <div id="containerJadwalGuru" class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p class="text-center text-slate-400 text-sm py-8">Pilih guru untuk melihat jadwal mengajar otomatis.</p>
+          <!-- Kartu Info Guru -->
+          <div id="jadwal-guru-info" class="mb-5">
+            <!-- Diisi oleh JS -->
           </div>
-        </section>
 
-      </main>
+          <!-- Tabel Jadwal Guru -->
+          <div id="jadwal-guru-content" class="overflow-x-auto">
+            <!-- Diisi oleh JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== BOTTOM NAVIGATION MOBILE ==================== -->
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
+      <button onclick="switchTab('mapel')" data-tab="mapel" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span>Mapel</span>
+      </button>
+      <button onclick="switchTab('kelas')" data-tab="kelas" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+        <i data-lucide="school" class="w-5 h-5 mb-0.5"></i>
+        <span>Kelas</span>
+      </button>
+      <button onclick="switchTab('guru')" data-tab="guru" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+        <i data-lucide="users" class="w-5 h-5 mb-0.5"></i>
+        <span>Guru</span>
+      </button>
+      <button onclick="switchTab('jadwal-sekolah')" data-tab="jadwal-sekolah" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+        <i data-lucide="calendar-range" class="w-5 h-5 mb-0.5"></i>
+        <span>Sekolah</span>
+      </button>
+      <button onclick="switchTab('jadwal-kelas')" data-tab="jadwal-kelas" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+        <i data-lucide="layout-grid" class="w-5 h-5 mb-0.5"></i>
+        <span>J. Kelas</span>
+      </button>
+      <button onclick="switchTab('jadwal-guru')" data-tab="jadwal-guru" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500">
+        <i data-lucide="user-check" class="w-5 h-5 mb-0.5"></i>
+        <span>J. Guru</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL EDIT SLOT JADWAL MANUAL ==================== -->
+  <div id="modal-slot" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Edit Slot Jadwal</h3>
+          <p id="modal-slot-info" class="text-xs text-slate-500 mt-0.5">Senin • Jam Ke-1 • Kelas X IPA 1</p>
+        </div>
+        <button onclick="closeSlotModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Guru & Mata Pelajaran</label>
+          <select id="modal-slot-guru" onchange="checkSlotConflict()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+            <option value="">-- Pilih Guru --</option>
+          </select>
+          <p class="text-[11px] text-slate-500 mt-1">Tanda ★ menandakan guru yang ditugaskan mengajar di kelas ini.</p>
+        </div>
+
+        <!-- Peringatan Bentrok Real-Time -->
+        <div id="modal-slot-conflict" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+          <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+          <span id="modal-slot-conflict-text"></span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" id="modal-slot-delete-btn" onclick="handleDeleteSlot()" class="px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold transition flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          <span>Kosongkan</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeSlotModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+            Batal
+          </button>
+          <button type="button" id="modal-slot-save-btn" onclick="handleSaveSlot()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+            Simpan Slot
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- NAVIGASI BAWAH KHUSUS PONSEL -->
-  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-6 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
-    <button onclick="switchTab('mapel')" data-tab="mapel" class="nav-mobile-btn flex flex-col items-center justify-center py-1 text-[10px] text-slate-500">
-      <i class="fa-solid fa-book text-base mb-0.5"></i><span>Mapel</span>
-    </button>
-    <button onclick="switchTab('kelas')" data-tab="kelas" class="nav-mobile-btn flex flex-col items-center justify-center py-1 text-[10px] text-slate-500">
-      <i class="fa-solid fa-door-open text-base mb-0.5"></i><span>Kelas</span>
-    </button>
-    <button onclick="switchTab('guru')" data-tab="guru" class="nav-mobile-btn flex flex-col items-center justify-center py-1 text-[10px] text-slate-500">
-      <i class="fa-solid fa-chalkboard-user text-base mb-0.5"></i><span>Guru</span>
-    </button>
-    <button onclick="switchTab('jadwalSekolah')" data-tab="jadwalSekolah" class="nav-mobile-btn flex flex-col items-center justify-center py-1 text-[10px] text-slate-500">
-      <i class="fa-solid fa-table-cells text-base mb-0.5"></i><span>Jadwal</span>
-    </button>
-    <button onclick="switchTab('jadwalKelas')" data-tab="jadwalKelas" class="nav-mobile-btn flex flex-col items-center justify-center py-1 text-[10px] text-slate-500">
-      <i class="fa-solid fa-users-rectangle text-base mb-0.5"></i><span>J.Kelas</span>
-    </button>
-    <button onclick="switchTab('jadwalGuru')" data-tab="jadwalGuru" class="nav-mobile-btn flex flex-col items-center justify-center py-1 text-[10px] text-slate-500">
-      <i class="fa-solid fa-user-clock text-base mb-0.5"></i><span>J.Guru</span>
-    </button>
-  </nav>
+  <!-- ==================== MODAL KONFIRMASI KUSTOM ==================== -->
+  <div id="modal-confirm" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+          <p id="confirm-message" class="text-xs text-slate-600 mt-1">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold transition">
+          Batal
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition shadow-sm">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <!-- TOAST NOTIFIKASI -->
-  <div id="toastContainer" class="no-print fixed top-4 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="no-print fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none">
+    <!-- Toast diisi oleh JS -->
+  </div>
 
+  <!-- ==================== JAVASCRIPT UTAMA ==================== -->
   <script>
-    // =========================================================================
-    // KONFIGURASI URL DEPLOYMENT GOOGLE APPS SCRIPT (DITANAM LANGSUNG DI SKRIP)
-    // Ganti URL di bawah ini dengan URL Web App hasil Deploy Google Apps Script Anda
-    // =========================================================================
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyWqlU1NlK014196VNeK_OlF0e0MvGZbZu0f6kMO2A8RusPcevppLrqqsmu65HhSqlNaw/exec";
+    const GAS_WEB_APP_URL = "PASTE_URL_DEPLOYMENT_GOOGLE_APPS_SCRIPT_DI_SINI";
+    const SYNC_INTERVAL_MS = 4000;
 
-    const SYNC_INTERVAL_MS = 4000; // Sinkronisasi otomatis setiap 4 detik (Tanpa localStorage)
-    const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-
-    // State murni di memori (selalu online, nol penyimpanan lokal)
-    let appState = {
+    // ==================== STATE APLIKASI (MURNI DI RAM, TANPA LOCALSTORAGE) ====================
+    const state = {
       mapel: [],
       kelas: [],
       guru: [],
-      jadwalSekolah: []
+      jadwalSekolah: [],
+      jadwalKelas: [],
+      jadwalGuru: [],
+      activeTab: 'mapel',
+      activeHari: 'Senin',
+      lastSyncTime: null,
+      isFetching: false,
+      pendingMutations: 0,
+      lastMapelHash: '',
+      lastKelasHash: '',
+      editingSlot: null, // { hari, jamKe, waktu, kelas }
+      confirmCallback: null
     };
 
-    let activeTab = 'mapel';
-    let isMutating = false;
-    let isFetching = false;
-    let lastDataSignature = '';
+    const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
-    // ===================== UTILITAS =====================
-    function esc(str) {
-      return String(str ?? '')
+    const TAB_META = {
+      'mapel': { title: 'Mata Pelajaran', subtitle: 'Kelola daftar mata pelajaran sekolah secara real-time' },
+      'kelas': { title: 'Data Kelas', subtitle: 'Kelola daftar rombongan belajar / kelas' },
+      'guru': { title: 'Data Guru', subtitle: 'Atur data guru, NIP, mapel, dan kelas yang diampu' },
+      'jadwal-sekolah': { title: 'Jadwal Sekolah', subtitle: 'Generate otomatis anti-bentrok atau atur matriks jadwal secara manual' },
+      'jadwal-kelas': { title: 'Jadwal Kelas', subtitle: 'Jadwal mingguan per kelas yang terbentuk otomatis dari Jadwal Sekolah' },
+      'jadwal-guru': { title: 'Jadwal Guru', subtitle: 'Jadwal mengajar mingguan per guru yang terbentuk otomatis' }
+    };
+
+    // Palet warna lembut untuk membedakan mapel pada tabel jadwal
+    const MAPEL_COLORS = [
+      'bg-indigo-50 border-indigo-200 text-indigo-900',
+      'bg-emerald-50 border-emerald-200 text-emerald-900',
+      'bg-amber-50 border-amber-200 text-amber-900',
+      'bg-sky-50 border-sky-200 text-sky-900',
+      'bg-rose-50 border-rose-200 text-rose-900',
+      'bg-purple-50 border-purple-200 text-purple-900',
+      'bg-teal-50 border-teal-200 text-teal-900',
+      'bg-orange-50 border-orange-200 text-orange-900',
+      'bg-cyan-50 border-cyan-200 text-cyan-900',
+      'bg-fuchsia-50 border-fuchsia-200 text-fuchsia-900'
+    ];
+
+    function getMapelColorClass(mapelName) {
+      if (!mapelName) return 'bg-slate-50 border-slate-200 text-slate-700';
+      let hash = 0;
+      for (let i = 0; i < mapelName.length; i++) {
+        hash = mapelName.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return MAPEL_COLORS[Math.abs(hash) % MAPEL_COLORS.length];
+    }
+
+    function isGasUrlConfigured() {
+      return typeof GAS_WEB_APP_URL === 'string' &&
+        GAS_WEB_APP_URL.trim().startsWith('https://script.google.com/');
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/'/g, '&#039;');
     }
 
-    function showToast(msg, type = 'info') {
-      const colors = {
-        success: 'bg-emerald-600 text-white',
-        error: 'bg-rose-600 text-white',
-        warning: 'bg-amber-500 text-slate-950',
-        info: 'bg-slate-800 text-white'
-      };
+    // ==================== STATUS SINKRONISASI & TOAST ====================
+    function updateSyncStatusUI(mode, customText) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      const badge = document.getElementById('sync-status-badge');
+
+      if (!isGasUrlConfigured()) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        text.textContent = 'URL GAS Belum Diisi';
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        return;
+      }
+
+      if (mode === 'saving') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-500 animate-ping';
+        text.textContent = customText || 'Menyimpan ke Cloud...';
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+      } else if (mode === 'error') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        text.textContent = customText || 'Gagal Sinkronisasi';
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+      } else {
+        const jam = state.lastSyncTime
+          ? state.lastSyncTime.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+          : '--:--:--';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        text.textContent = `Online • Auto-sync 4 dtk (${jam})`;
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
-      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-xmark' : 'fa-circle-info'}"></i><span>${esc(msg)}</span>`;
-      document.getElementById('toastContainer').appendChild(el);
+      const colors = {
+        success: 'bg-slate-900 text-white border-slate-800',
+        error: 'bg-rose-600 text-white border-rose-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        info: 'bg-indigo-600 text-white border-indigo-700'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'x-circle',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+      el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+      el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons({ nodes: [el] });
       setTimeout(() => {
         el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
       }, 3200);
     }
 
-    function setSyncStatus(status, text) {
-      const desk = document.getElementById('syncBadgeDesktop');
-      const mob = document.getElementById('syncBadgeMobile');
-      const timeDesk = document.getElementById('lastSyncDesktop');
-      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-      if (status === 'online') {
-        desk.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span><span class="text-emerald-400">Online &bull; Tersinkron</span>`;
-        mob.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span><span class="text-emerald-700 hidden sm:inline">Online (${nowStr})</span><span class="text-emerald-700 sm:hidden">Live</span>`;
-        timeDesk.textContent = `Update terakhir: ${nowStr} (tiap 4 dtk)`;
-      } else if (status === 'syncing') {
-        desk.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-400 pulse-dot"></span><span class="text-blue-300">${esc(text || 'Menyimpan ke Cloud...')}</span>`;
-        mob.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500 pulse-dot"></span><span class="text-blue-700">Sync...</span>`;
-      } else {
-        desk.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="text-rose-400">${esc(text || 'Koneksi Terputus')}</span>`;
-        mob.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="text-rose-700">Offline</span>`;
-      }
+    // ==================== MODAL KONFIRMASI KUSTOM ====================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      state.confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
     }
 
-    function isUrlConfigured() {
-      return GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith('https://script.google.com/');
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      state.confirmCallback = null;
     }
 
-    // ===================== NAVIGASI TAB =====================
-    const TAB_TITLES = {
-      mapel: '1. Data Mata Pelajaran',
-      kelas: '2. Data Kelas',
-      guru: '3. Data Guru',
-      jadwalSekolah: '4. Jadwal Sekolah (Manual & Otomatis)',
-      jadwalKelas: '5. Jadwal Per Kelas',
-      jadwalGuru: '6. Jadwal Per Guru'
-    };
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const cb = state.confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    });
 
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.getElementById('pageTitle').textContent = TAB_TITLES[tabName] || 'Jadwal Pro';
+    // ==================== SINKRONISASI 2 ARAH (GET & POST) ====================
+    function applyServerData(data) {
+      if (!data || typeof data !== 'object') return;
+      state.mapel = Array.isArray(data.mapel) ? data.mapel : [];
+      state.kelas = Array.isArray(data.kelas) ? data.kelas : [];
+      state.guru = Array.isArray(data.guru) ? data.guru.map(g => ({
+        ...g,
+        kelas: Array.isArray(g.kelas) ? g.kelas : (typeof g.kelas === 'string' && g.kelas ? g.kelas.split(',').map(s => s.trim()).filter(Boolean) : [])
+      })) : [];
+      state.jadwalSekolah = Array.isArray(data.jadwalSekolah) ? data.jadwalSekolah : [];
+      state.jadwalKelas = Array.isArray(data.jadwalKelas) ? data.jadwalKelas : state.jadwalSekolah;
+      state.jadwalGuru = Array.isArray(data.jadwalGuru) ? data.jadwalGuru : state.jadwalSekolah;
 
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.remove('hidden');
-
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('nav-active', b.dataset.tab === tabName);
-      });
-      document.querySelectorAll('.nav-mobile-btn').forEach(b => {
-        b.classList.toggle('nav-mobile-active', b.dataset.tab === tabName);
-      });
-
-      if (tabName === 'jadwalKelas') renderJadwalKelas();
-      if (tabName === 'jadwalGuru') renderJadwalGuru();
+      state.lastSyncTime = new Date();
+      renderAllViews();
     }
 
-    // ===================== SINKRONISASI CLOUD (AUTO 4 DETIK) =====================
-    async function pullFromCloud() {
-      if (!isUrlConfigured()) {
-        document.getElementById('urlWarningBanner').classList.remove('hidden');
-        setSyncStatus('error', 'URL GAS Belum Diisi');
-        return;
-      }
-      if (isMutating || isFetching) return;
+    async function fetchAllData() {
+      if (!isGasUrlConfigured()) return;
+      // Jangan timpa state jika sedang ada mutasi POST yang belum selesai atau request GET sebelumnya masih jalan
+      if (state.isFetching || state.pendingMutations > 0) return;
 
-      isFetching = true;
+      state.isFetching = true;
       try {
-        const res = await fetch(GAS_WEB_APP_URL + '?t=' + Date.now(), {
+        const res = await fetch(`${GAS_WEB_APP_URL}?action=getAll&t=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store'
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        if (json.status === 'ok' && json.data) {
-          applyCloudData(json.data);
-          setSyncStatus('online');
-        } else {
-          throw new Error(json.message || 'Gagal membaca data');
+        // Pastikan selama fetch berlangsung tidak ada mutasi baru yang dimulai
+        if (state.pendingMutations === 0 && json && json.status === 'success' && json.data) {
+          applyServerData(json.data);
+          updateSyncStatusUI('online');
         }
       } catch (err) {
-        console.error('Sync pull error:', err);
-        setSyncStatus('error', 'Gagal Sinkron');
+        console.error('Polling error:', err);
+        updateSyncStatusUI('error', 'Koneksi terganggu...');
       } finally {
-        isFetching = false;
+        state.isFetching = false;
       }
     }
 
-    async function pushToCloud(action, data, successMessage) {
-      if (!isUrlConfigured()) {
-        showToast('Isi GAS_WEB_APP_URL di dalam skrip HTML terlebih dahulu!', 'error');
+    async function sendMutation(payload, successMsg) {
+      if (!isGasUrlConfigured()) {
+        showToast('URL Google Apps Script belum diatur di dalam skrip HTML.', 'warning');
         return false;
       }
-      isMutating = true;
-      setSyncStatus('syncing', 'Mengirim ke Spreadsheet...');
+
+      state.pendingMutations++;
+      updateSyncStatusUI('saving');
       try {
         const res = await fetch(GAS_WEB_APP_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, data })
+          body: JSON.stringify(payload)
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        if (json.status === 'ok' && json.data) {
-          applyCloudData(json.data);
-          setSyncStatus('online');
-          if (successMessage) showToast(successMessage, 'success');
+        if (json && json.status === 'success') {
+          if (json.data) {
+            applyServerData(json.data);
+          }
+          if (successMsg) showToast(successMsg, 'success');
           return true;
         } else {
-          throw new Error(json.message || 'Terjadi kesalahan server');
+          throw new Error((json && json.message) || 'Gagal menyimpan data ke server.');
         }
       } catch (err) {
-        console.error('Sync push error:', err);
-        setSyncStatus('error', 'Gagal Menyimpan');
-        showToast('Gagal sinkron: ' + err.message, 'error');
+        console.error('Mutation error:', err);
+        showToast(`Gagal menyimpan: ${err.message}`, 'error');
+        updateSyncStatusUI('error', 'Gagal Menyimpan');
         return false;
       } finally {
-        isMutating = false;
+        state.pendingMutations = Math.max(0, state.pendingMutations - 1);
+        if (state.pendingMutations === 0) {
+          updateSyncStatusUI('online');
+        }
       }
     }
 
-    function applyCloudData(data) {
-      const normalized = {
-        mapel: Array.isArray(data.mapel) ? data.mapel : [],
-        kelas: Array.isArray(data.kelas) ? data.kelas : [],
-        guru: Array.isArray(data.guru) ? data.guru : [],
-        jadwalSekolah: Array.isArray(data.jadwalSekolah) ? data.jadwalSekolah : []
-      };
+    // ==================== NAVIGASI TAB ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
 
-      const newSig = JSON.stringify(normalized);
-      if (newSig === lastDataSignature) return; // Tidak ada perubahan, jangan ganggu UI/form
-      lastDataSignature = newSig;
-      appState = normalized;
+      // Update judul header
+      const meta = TAB_META[tabId] || { title: 'Jadwal Sekolah Pro', subtitle: '' };
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('page-subtitle').textContent = meta.subtitle;
 
-      renderAll();
+      // Highlight Sidebar Desktop
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white';
+        }
+      });
+
+      // Highlight Bottom Nav Mobile
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-indigo-600 bg-indigo-50';
+        } else {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-medium text-slate-500';
+        }
+      });
+
+      renderAllViews();
     }
 
-    // ===================== RENDER SEMUA MODUL =====================
-    function renderAll() {
-      // Statistik
-      document.getElementById('statMapel').textContent = appState.mapel.length;
-      document.getElementById('statKelas').textContent = appState.kelas.length;
-      document.getElementById('statGuru').textContent = appState.guru.length;
-      document.getElementById('statJadwal').textContent = appState.jadwalSekolah.length;
+    // ==================== RENDER STATISTIK & SEMUA VIEW ====================
+    function renderAllViews() {
+      document.getElementById('stat-mapel').textContent = state.mapel.length;
+      document.getElementById('stat-kelas').textContent = state.kelas.length;
+      document.getElementById('stat-guru').textContent = state.guru.length;
+      document.getElementById('stat-jadwal').textContent = state.jadwalSekolah.length;
 
-      renderMapelTable();
-      renderKelasTable();
-      renderGuruFormOptions();
-      renderGuruTable();
-      renderManualJadwalOptions();
-      renderJadwalSekolah();
-      renderViewSelectors();
-      renderJadwalKelas();
-      renderJadwalGuru();
+      renderMapelList();
+      renderKelasList();
+      syncGuruFormOptions();
+      renderGuruList();
+      renderHariTabs();
+      renderJadwalSekolahMatrix();
+      syncJadwalKelasDropdown();
+      renderJadwalKelasView();
+      syncJadwalGuruDropdown();
+      renderJadwalGuruView();
     }
 
-    // --- 1. RENDER & CRUD MAPEL ---
-    function renderMapelTable() {
-      const tbody = document.getElementById('tbodyMapel');
-      if (!appState.mapel.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-slate-400">Belum ada data mata pelajaran.</td></tr>`;
+    // ==================== 1. LOGIKA MAPEL ====================
+    function renderMapelList() {
+      const container = document.getElementById('mapel-list');
+      const keyword = (document.getElementById('search-mapel').value || '').toLowerCase();
+      const filtered = state.mapel.filter(m => (m.nama || '').toLowerCase().includes(keyword));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">Belum ada data mata pelajaran.</div>`;
         return;
       }
-      tbody.innerHTML = appState.mapel.map((m, i) => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="px-4 py-3 font-semibold text-slate-500">${i + 1}</td>
-          <td class="px-4 py-3 font-semibold text-slate-800">${esc(m.nama)}</td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button onclick="editMapel('${esc(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteMapel('${esc(m.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
+
+      container.innerHTML = filtered.map((m, idx) => `
+        <div class="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 px-2 rounded-xl transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="text-sm font-medium text-slate-800 truncate">${escapeHtml(m.nama)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="editMapel('${escapeHtml(m.id)}')" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteMapel('${escapeHtml(m.id)}', '${escapeHtml(m.nama)}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
       `).join('');
+      lucide.createIcons({ nodes: [container] });
     }
 
-    async function handleMapelSubmit(e) {
+    async function handleSaveMapel(e) {
       e.preventDefault();
-      const id = document.getElementById('mapelId').value;
-      const nama = document.getElementById('mapelNama').value.trim();
+      const idInput = document.getElementById('mapel-id').value;
+      const nama = document.getElementById('mapel-nama').value.trim();
       if (!nama) return;
 
-      const ok = id
-        ? await pushToCloud('update_mapel', { id, nama }, 'Mapel diperbarui & tersinkron')
-        : await pushToCloud('add_mapel', { nama }, 'Mapel ditambahkan & tersinkron');
+      const item = { id: idInput || generateId('mpl'), nama };
+      const ok = await sendMutation({ action: 'saveMapel', item }, idInput ? 'Mapel berhasil diperbarui.' : 'Mapel berhasil ditambahkan.');
       if (ok) resetMapelForm();
     }
 
     function editMapel(id) {
-      const m = appState.mapel.find(x => x.id === id);
+      const m = state.mapel.find(x => x.id === id);
       if (!m) return;
-      document.getElementById('mapelId').value = m.id;
-      document.getElementById('mapelNama').value = m.nama;
-      document.getElementById('mapelFormTitle').textContent = 'Edit Mata Pelajaran';
-      document.getElementById('btnCancelMapel').classList.remove('hidden');
-      document.getElementById('mapelNama').focus();
+      document.getElementById('mapel-id').value = m.id;
+      document.getElementById('mapel-nama').value = m.nama;
+      document.getElementById('mapel-form-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-indigo-600"></i><span>Edit Mata Pelajaran</span>`;
+      document.getElementById('mapel-btn-text').textContent = 'Perbarui Mapel';
+      document.getElementById('mapel-cancel-btn').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function resetMapelForm() {
-      document.getElementById('formMapel').reset();
-      document.getElementById('mapelId').value = '';
-      document.getElementById('mapelFormTitle').textContent = 'Tambah Mata Pelajaran';
-      document.getElementById('btnCancelMapel').classList.add('hidden');
+      document.getElementById('form-mapel').reset();
+      document.getElementById('mapel-id').value = '';
+      document.getElementById('mapel-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-indigo-600"></i><span>Tambah Mata Pelajaran</span>`;
+      document.getElementById('mapel-btn-text').textContent = 'Simpan Mapel';
+      document.getElementById('mapel-cancel-btn').classList.add('hidden');
+      lucide.createIcons();
     }
 
-    async function deleteMapel(id) {
-      if (!confirm('Hapus mata pelajaran ini dari Spreadsheet?')) return;
-      await pushToCloud('delete_mapel', { id }, 'Mapel dihapus');
+    function deleteMapel(id, nama) {
+      openConfirmModal('Hapus Mata Pelajaran', `Hapus mapel "${nama}" dari database?`, async () => {
+        await sendMutation({ action: 'deleteMapel', id }, 'Mapel berhasil dihapus.');
+      });
     }
 
-    // --- 2. RENDER & CRUD KELAS ---
-    function renderKelasTable() {
-      const tbody = document.getElementById('tbodyKelas');
-      if (!appState.kelas.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-8 text-center text-slate-400">Belum ada data kelas.</td></tr>`;
+    // ==================== 2. LOGIKA KELAS ====================
+    function renderKelasList() {
+      const container = document.getElementById('kelas-list');
+      const keyword = (document.getElementById('search-kelas').value || '').toLowerCase();
+      const filtered = state.kelas.filter(k => (k.nama || '').toLowerCase().includes(keyword));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">Belum ada data kelas.</div>`;
         return;
       }
-      tbody.innerHTML = appState.kelas.map((k, i) => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="px-4 py-3 font-semibold text-slate-500">${i + 1}</td>
-          <td class="px-4 py-3 font-semibold text-slate-800">${esc(k.nama)}</td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button onclick="editKelas('${esc(k.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteKelas('${esc(k.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
+
+      container.innerHTML = filtered.map((k, idx) => `
+        <div class="py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 px-2 rounded-xl transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="text-sm font-medium text-slate-800 truncate">${escapeHtml(k.nama)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="editKelas('${escapeHtml(k.id)}')" class="p-2 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteKelas('${escapeHtml(k.id)}', '${escapeHtml(k.nama)}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
       `).join('');
+      lucide.createIcons({ nodes: [container] });
     }
 
-    async function handleKelasSubmit(e) {
+    async function handleSaveKelas(e) {
       e.preventDefault();
-      const id = document.getElementById('kelasId').value;
-      const nama = document.getElementById('kelasNama').value.trim();
+      const idInput = document.getElementById('kelas-id').value;
+      const nama = document.getElementById('kelas-nama').value.trim();
       if (!nama) return;
 
-      const ok = id
-        ? await pushToCloud('update_kelas', { id, nama }, 'Kelas diperbarui & tersinkron')
-        : await pushToCloud('add_kelas', { nama }, 'Kelas ditambahkan & tersinkron');
+      const item = { id: idInput || generateId('kls'), nama };
+      const ok = await sendMutation({ action: 'saveKelas', item }, idInput ? 'Kelas berhasil diperbarui.' : 'Kelas berhasil ditambahkan.');
       if (ok) resetKelasForm();
     }
 
     function editKelas(id) {
-      const k = appState.kelas.find(x => x.id === id);
+      const k = state.kelas.find(x => x.id === id);
       if (!k) return;
-      document.getElementById('kelasId').value = k.id;
-      document.getElementById('kelasNama').value = k.nama;
-      document.getElementById('kelasFormTitle').textContent = 'Edit Kelas';
-      document.getElementById('btnCancelKelas').classList.remove('hidden');
-      document.getElementById('kelasNama').focus();
+      document.getElementById('kelas-id').value = k.id;
+      document.getElementById('kelas-nama').value = k.nama;
+      document.getElementById('kelas-form-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-emerald-600"></i><span>Edit Data Kelas</span>`;
+      document.getElementById('kelas-btn-text').textContent = 'Perbarui Kelas';
+      document.getElementById('kelas-cancel-btn').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function resetKelasForm() {
-      document.getElementById('formKelas').reset();
-      document.getElementById('kelasId').value = '';
-      document.getElementById('kelasFormTitle').textContent = 'Tambah Kelas';
-      document.getElementById('btnCancelKelas').classList.add('hidden');
+      document.getElementById('form-kelas').reset();
+      document.getElementById('kelas-id').value = '';
+      document.getElementById('kelas-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-emerald-600"></i><span>Tambah Data Kelas</span>`;
+      document.getElementById('kelas-btn-text').textContent = 'Simpan Kelas';
+      document.getElementById('kelas-cancel-btn').classList.add('hidden');
+      lucide.createIcons();
     }
 
-    async function deleteKelas(id) {
-      if (!confirm('Hapus kelas ini dari Spreadsheet?')) return;
-      await pushToCloud('delete_kelas', { id }, 'Kelas dihapus');
+    function deleteKelas(id, nama) {
+      openConfirmModal('Hapus Data Kelas', `Hapus kelas "${nama}" dari database?`, async () => {
+        await sendMutation({ action: 'deleteKelas', id }, 'Kelas berhasil dihapus.');
+      });
     }
 
-    // --- 3. RENDER & CRUD GURU ---
-    function renderGuruFormOptions() {
-      // Simpan pilihan user yang sedang aktif agar polling 4 dtk tidak mereset input
-      const selMapel = document.getElementById('guruMapel');
-      const currentMapel = selMapel.value;
-      selMapel.innerHTML = `<option value="">-- Pilih Mapel --</option>` +
-        appState.mapel.map(m => `<option value="${esc(m.nama)}">${esc(m.nama)}</option>`).join('');
-      if (currentMapel) selMapel.value = currentMapel;
+    // ==================== 3. LOGIKA GURU ====================
+    function syncGuruFormOptions() {
+      // Hanya render ulang dropdown Mapel & checklist Kelas jika data berubah agar input user tidak terganggu saat polling
+      const mapelHash = JSON.stringify(state.mapel.map(m => m.nama));
+      if (mapelHash !== state.lastMapelHash) {
+        state.lastMapelHash = mapelHash;
+        const select = document.getElementById('guru-mapel');
+        const currentVal = select.value;
+        select.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>` +
+          state.mapel.map(m => `<option value="${escapeHtml(m.nama)}">${escapeHtml(m.nama)}</option>`).join('');
+        if (currentVal) select.value = currentVal;
+      }
 
-      const checkedKelas = Array.from(document.querySelectorAll('.chk-guru-kelas:checked')).map(c => c.value);
-      const wrap = document.getElementById('guruKelasChecklist');
-      if (!appState.kelas.length) {
-        wrap.innerHTML = `<p class="text-xs text-slate-400 col-span-full">Tambahkan data kelas di menu Kelas terlebih dahulu.</p>`;
+      const kelasHash = JSON.stringify(state.kelas.map(k => k.nama));
+      if (kelasHash !== state.lastKelasHash) {
+        state.lastKelasHash = kelasHash;
+        const container = document.getElementById('guru-kelas-checklist');
+        const checkedVals = Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+        if (state.kelas.length === 0) {
+          container.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-2">Tambahkan data Kelas terlebih dahulu.</p>`;
+        } else {
+          container.innerHTML = state.kelas.map(k => {
+            const isChecked = checkedVals.includes(k.nama) ? 'checked' : '';
+            return `
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-300 cursor-pointer text-xs font-medium text-slate-700 select-none">
+                <input type="checkbox" name="guru-kelas" value="${escapeHtml(k.nama)}" ${isChecked}
+                  class="rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 w-4 h-4 shrink-0" />
+                <span class="truncate">${escapeHtml(k.nama)}</span>
+              </label>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function toggleAllGuruKelas(checked) {
+      document.querySelectorAll('#guru-kelas-checklist input[type="checkbox"]').forEach(cb => {
+        cb.checked = checked;
+      });
+    }
+
+    function renderGuruList() {
+      const tbody = document.getElementById('guru-table-body');
+      const mobileContainer = document.getElementById('guru-cards-mobile');
+      const keyword = (document.getElementById('search-guru').value || '').toLowerCase();
+
+      const filtered = state.guru.filter(g => {
+        const str = `${g.nama} ${g.nip} ${g.mapel} ${(g.kelas || []).join(' ')}`.toLowerCase();
+        return str.includes(keyword);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-sm text-slate-400">Belum ada data guru.</td></tr>`;
+        mobileContainer.innerHTML = `<div class="py-10 text-center text-sm text-slate-400">Belum ada data guru.</div>`;
         return;
       }
-      wrap.innerHTML = appState.kelas.map(k => {
-        const isChecked = checkedKelas.includes(k.nama) ? 'checked' : '';
+
+      tbody.innerHTML = filtered.map(g => {
+        const kelasBadges = (g.kelas || []).map(k =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">${escapeHtml(k)}</span>`
+        ).join(' ');
+
         return `
-          <label class="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-slate-200 hover:border-emerald-400 cursor-pointer text-xs font-medium transition">
-            <input type="checkbox" class="chk-guru-kelas accent-emerald-600 w-4 h-4" value="${esc(k.nama)}" ${isChecked} />
-            <span class="truncate">${esc(k.nama)}</span>
-          </label>
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(g.nama)}</div>
+              <div class="text-xs text-slate-500 font-mono">NIP. ${escapeHtml(g.nip || '-')}</div>
+            </td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold border ${getMapelColorClass(g.mapel)}">${escapeHtml(g.mapel || '-')}</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex flex-wrap gap-1">${kelasBadges || '<span class="text-xs text-slate-400">-</span>'}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="editGuru('${escapeHtml(g.id)}')" class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition" title="Edit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteGuru('${escapeHtml(g.id)}', '${escapeHtml(g.nama)}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
         `;
       }).join('');
-    }
 
-    function toggleAllGuruKelas() {
-      const boxes = document.querySelectorAll('.chk-guru-kelas');
-      const allChecked = Array.from(boxes).every(b => b.checked);
-      boxes.forEach(b => b.checked = !allChecked);
-    }
+      mobileContainer.innerHTML = filtered.map(g => {
+        const kelasBadges = (g.kelas || []).map(k =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200">${escapeHtml(k)}</span>`
+        ).join(' ');
 
-    function renderGuruTable() {
-      const tbody = document.getElementById('tbodyGuru');
-      if (!appState.guru.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Belum ada data guru.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = appState.guru.map((g, i) => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="px-4 py-3 font-semibold text-slate-500">${i + 1}</td>
-          <td class="px-4 py-3">
-            <div class="font-bold text-slate-900">${esc(g.nama)}</div>
-            <div class="text-xs text-slate-500 font-mono">NIP: ${esc(g.nip || '-')}</div>
-          </td>
-          <td class="px-4 py-3">
-            <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold text-xs">${esc(g.mapel)}</span>
-          </td>
-          <td class="px-4 py-3">
-            <div class="flex flex-wrap gap-1">
-              ${(g.kelasDiampu || []).map(k => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${esc(k)}</span>`).join('') || '<span class="text-xs text-slate-400">-</span>'}
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/40 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(g.nama)}</h4>
+                <p class="text-xs text-slate-500 font-mono">NIP. ${escapeHtml(g.nip || '-')}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="editGuru('${escapeHtml(g.id)}')" class="p-2 rounded-lg bg-white border border-slate-200 text-indigo-600">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteGuru('${escapeHtml(g.id)}', '${escapeHtml(g.nama)}')" class="p-2 rounded-lg bg-white border border-slate-200 text-rose-600">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
-          </td>
-          <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-            <button onclick="editGuru('${esc(g.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteGuru('${esc(g.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join('');
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${getMapelColorClass(g.mapel)}">${escapeHtml(g.mapel || '-')}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 pt-1">
+              ${kelasBadges || '<span class="text-xs text-slate-400">Belum ada kelas</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons({ nodes: [tbody, mobileContainer] });
     }
 
-    async function handleGuruSubmit(e) {
+    async function handleSaveGuru(e) {
       e.preventDefault();
-      const id = document.getElementById('guruId').value;
-      const nama = document.getElementById('guruNama').value.trim();
-      const nip = document.getElementById('guruNip').value.trim();
-      const mapel = document.getElementById('guruMapel').value;
-      const kelasDiampu = Array.from(document.querySelectorAll('.chk-guru-kelas:checked')).map(c => c.value);
+      const idInput = document.getElementById('guru-id').value;
+      const nama = document.getElementById('guru-nama').value.trim();
+      const nip = document.getElementById('guru-nip').value.trim();
+      const mapel = document.getElementById('guru-mapel').value;
+      const kelas = Array.from(document.querySelectorAll('#guru-kelas-checklist input[type="checkbox"]:checked')).map(cb => cb.value);
 
       if (!nama || !mapel) {
-        showToast('Nama lengkap dan Mapel wajib diisi.', 'warning');
-        return;
-      }
-      if (!kelasDiampu.length) {
-        showToast('Pilih minimal 1 kelas pada checklist kelas yang diampu.', 'warning');
+        showToast('Nama guru dan mata pelajaran wajib diisi.', 'warning');
         return;
       }
 
-      const payload = { id, nama, nip, mapel, kelasDiampu };
-      const ok = id
-        ? await pushToCloud('update_guru', payload, 'Data guru diperbarui & tersinkron')
-        : await pushToCloud('add_guru', payload, 'Data guru disimpan & tersinkron');
+      const item = { id: idInput || generateId('gru'), nama, nip, mapel, kelas };
+      const ok = await sendMutation({ action: 'saveGuru', item }, idInput ? 'Data guru berhasil diperbarui.' : 'Data guru berhasil ditambahkan.');
       if (ok) resetGuruForm();
     }
 
     function editGuru(id) {
-      const g = appState.guru.find(x => x.id === id);
+      const g = state.guru.find(x => x.id === id);
       if (!g) return;
-      document.getElementById('guruId').value = g.id;
-      document.getElementById('guruNama').value = g.nama;
-      document.getElementById('guruNip').value = g.nip;
-      document.getElementById('guruMapel').value = g.mapel;
-      document.querySelectorAll('.chk-guru-kelas').forEach(cb => {
-        cb.checked = (g.kelasDiampu || []).includes(cb.value);
+      document.getElementById('guru-id').value = g.id;
+      document.getElementById('guru-nama').value = g.nama;
+      document.getElementById('guru-nip').value = g.nip || '';
+      document.getElementById('guru-mapel').value = g.mapel || '';
+
+      const guruKelas = g.kelas || [];
+      document.querySelectorAll('#guru-kelas-checklist input[type="checkbox"]').forEach(cb => {
+        cb.checked = guruKelas.includes(cb.value);
       });
-      document.getElementById('guruFormTitle').textContent = 'Edit Data Guru';
-      document.getElementById('btnCancelGuru').classList.remove('hidden');
+
+      document.getElementById('guru-form-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-indigo-600"></i><span>Edit Data Guru</span>`;
+      document.getElementById('guru-btn-text').textContent = 'Perbarui Guru';
+      document.getElementById('guru-cancel-btn').classList.remove('hidden');
+      lucide.createIcons();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function resetGuruForm() {
-      document.getElementById('formGuru').reset();
-      document.getElementById('guruId').value = '';
-      document.querySelectorAll('.chk-guru-kelas').forEach(cb => cb.checked = false);
-      document.getElementById('guruFormTitle').textContent = 'Input Data Guru';
-      document.getElementById('btnCancelGuru').classList.add('hidden');
+      document.getElementById('form-guru').reset();
+      document.getElementById('guru-id').value = '';
+      toggleAllGuruKelas(false);
+      document.getElementById('guru-form-title').innerHTML = `<i data-lucide="user-plus" class="w-5 h-5 text-indigo-600"></i><span>Tambah Data Guru</span>`;
+      document.getElementById('guru-btn-text').textContent = 'Simpan Guru';
+      document.getElementById('guru-cancel-btn').classList.add('hidden');
+      lucide.createIcons();
     }
 
-    async function deleteGuru(id) {
-      if (!confirm('Hapus data guru ini?')) return;
-      await pushToCloud('delete_guru', { id }, 'Data guru dihapus');
+    function deleteGuru(id, nama) {
+      openConfirmModal('Hapus Data Guru', `Hapus guru "${nama}" dari database?`, async () => {
+        await sendMutation({ action: 'deleteGuru', id }, 'Data guru berhasil dihapus.');
+      });
     }
 
-    // --- 4. JADWAL SEKOLAH (MANUAL & OTOMATIS) ---
-    function renderManualJadwalOptions() {
-      const selKelas = document.getElementById('manKelas');
-      const selMapel = document.getElementById('manMapel');
-      const filtKelas = document.getElementById('filterMasterKelas');
+    // ==================== 4. LOGIKA JADWAL SEKOLAH (OTOMATIS & MANUAL) ====================
+    function calculateWaktuSlot(jamKe) {
+      const startStr = document.getElementById('gen-jam-mulai').value || '07:00';
+      const durasi = parseInt(document.getElementById('gen-durasi').value, 10) || 45;
+      const [h, m] = startStr.split(':').map(Number);
+      const startTotal = h * 60 + m + (jamKe - 1) * durasi;
+      const endTotal = startTotal + durasi;
 
-      const curK = selKelas.value;
-      const curM = selMapel.value;
-      const curFK = filtKelas.value;
-
-      selKelas.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
-        appState.kelas.map(k => `<option value="${esc(k.nama)}">${esc(k.nama)}</option>`).join('');
-      if (curK) selKelas.value = curK;
-
-      selMapel.innerHTML = `<option value="">-- Pilih Mapel --</option>` +
-        appState.mapel.map(m => `<option value="${esc(m.nama)}">${esc(m.nama)}</option>`).join('');
-      if (curM) selMapel.value = curM;
-
-      filtKelas.innerHTML = `<option value="">Semua Kelas</option>` +
-        appState.kelas.map(k => `<option value="${esc(k.nama)}">${esc(k.nama)}</option>`).join('');
-      if (curFK) filtKelas.value = curFK;
-
-      filterManualGuruOptions();
+      const fmt = mins => {
+        const hh = String(Math.floor(mins / 60) % 24).padStart(2, '0');
+        const mm = String(mins % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+      };
+      return `${fmt(startTotal)} - ${fmt(endTotal)}`;
     }
 
-    function filterManualGuruOptions() {
-      const kelas = document.getElementById('manKelas').value;
-      const mapel = document.getElementById('manMapel').value;
-      const selGuru = document.getElementById('manGuru');
-      const curG = selGuru.value;
+    function renderHariTabs() {
+      const container = document.getElementById('jadwal-hari-tabs');
+      container.innerHTML = HARI_LIST.map(hari => {
+        const active = hari === state.activeHari;
+        const count = state.jadwalSekolah.filter(j => j.hari === hari).length;
+        return `
+          <button onclick="selectHari('${hari}')" class="px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 ${
+            active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }">
+            <span>${hari}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] ${active ? 'bg-indigo-500 text-white' : 'bg-white text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
 
-      // Utamakan guru yang cocok dengan mapel & kelas, namun tetap tampilkan semua guru jika perlu
-      const cocok = appState.guru.filter(g =>
-        (!mapel || g.mapel === mapel) &&
-        (!kelas || (g.kelasDiampu || []).includes(kelas))
+    function selectHari(hari) {
+      state.activeHari = hari;
+      renderHariTabs();
+      renderJadwalSekolahMatrix();
+    }
+
+    function renderJadwalSekolahMatrix() {
+      const thead = document.getElementById('jadwal-matrix-head');
+      const tbody = document.getElementById('jadwal-matrix-body');
+      const maxJp = Math.max(
+        parseInt(document.getElementById('gen-jp-per-hari').value, 10) || 8,
+        ...state.jadwalSekolah.map(j => Number(j.jamKe) || 0)
       );
-      const lainnya = appState.guru.filter(g => !cocok.includes(g));
 
-      let html = `<option value="">-- Pilih Guru --</option>`;
-      if (cocok.length) {
-        html += `<optgroup label="Sesuai Mapel & Kelas">` +
-          cocok.map(g => `<option value="${esc(g.nama)}">${esc(g.nama)} (${esc(g.mapel)})</option>`).join('') +
-          `</optgroup>`;
-      }
-      if (lainnya.length) {
-        html += `<optgroup label="Guru Lainnya">` +
-          lainnya.map(g => `<option value="${esc(g.nama)}">${esc(g.nama)} (${esc(g.mapel)})</option>`).join('') +
-          `</optgroup>`;
-      }
-      selGuru.innerHTML = html;
-      if (curG) selGuru.value = curG;
-      else if (cocok.length === 1) selGuru.value = cocok[0].nama;
-    }
-
-    async function handleManualJadwalSubmit(e) {
-      e.preventDefault();
-      const hari = document.getElementById('manHari').value;
-      const jamKe = Number(document.getElementById('manJamKe').value);
-      const waktu = document.getElementById('manWaktu').value.trim();
-      const kelas = document.getElementById('manKelas').value;
-      const mapel = document.getElementById('manMapel').value;
-      const guru = document.getElementById('manGuru').value;
-
-      // Cek bentrok kelas atau guru di hari & jam yang sama
-      const bentrokKelas = appState.jadwalSekolah.find(j => j.hari === hari && j.jamKe === jamKe && j.kelas === kelas);
-      if (bentrokKelas) {
-        showToast(`Bentrok! Kelas ${kelas} sudah memiliki ${bentrokKelas.mapel} pada ${hari} Jam ke-${jamKe}.`, 'error');
-        return;
-      }
-      const bentrokGuru = appState.jadwalSekolah.find(j => j.hari === hari && j.jamKe === jamKe && j.guru === guru);
-      if (bentrokGuru) {
-        showToast(`Bentrok! Guru ${guru} sudah mengajar di ${bentrokGuru.kelas} pada ${hari} Jam ke-${jamKe}.`, 'error');
+      if (state.kelas.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = `<tr><td class="p-8 text-center text-sm text-slate-400">Tambahkan data Kelas terlebih dahulu untuk melihat matriks jadwal.</td></tr>`;
         return;
       }
 
-      await pushToCloud('add_jadwal', { hari, jamKe, waktu, kelas, mapel, guru }, 'Jadwal manual ditambahkan & otomatis memperbarui Jadwal Kelas/Guru');
-    }
+      thead.innerHTML = `
+        <tr>
+          <th class="py-3 px-3 border-r border-slate-200 w-32 sticky left-0 bg-slate-50 z-10">Jam / Waktu</th>
+          ${state.kelas.map(k => `<th class="py-3 px-3 text-center border-r border-slate-200 min-w-[140px]">${escapeHtml(k.nama)}</th>`).join('')}
+        </tr>
+      `;
 
-    async function deleteJadwalRow(id) {
-      if (!confirm('Hapus sesi jadwal ini?')) return;
-      await pushToCloud('delete_jadwal', { id }, 'Sesi jadwal dihapus');
-    }
+      let rowsHtml = '';
+      for (let jp = 1; jp <= maxJp; jp++) {
+        const waktu = calculateWaktuSlot(jp);
+        rowsHtml += `<tr>`;
+        rowsHtml += `
+          <td class="py-2.5 px-3 border-r border-slate-200 bg-slate-50/70 sticky left-0 z-10">
+            <div class="font-bold text-slate-800">Jam Ke-${jp}</div>
+            <div class="text-[11px] text-slate-500">${waktu}</div>
+          </td>
+        `;
 
-    async function clearAllSchedule() {
-      if (!confirm('Kosongkan SEMUA jadwal sekolah, jadwal kelas, dan jadwal guru?')) return;
-      await pushToCloud('clear_all_jadwal', {}, 'Seluruh jadwal dikosongkan');
-    }
-
-    function formatMinutesToTime(totalMinutes) {
-      const h = Math.floor(totalMinutes / 60) % 24;
-      const m = totalMinutes % 60;
-      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-    }
-
-    function buildTimeSlot(jamKe, startTimeStr, durasiMenit) {
-      const [h, m] = startTimeStr.split(':').map(Number);
-      const base = (h || 7) * 60 + (m || 0);
-      const start = base + (jamKe - 1) * durasiMenit;
-      const end = start + durasiMenit;
-      return `${formatMinutesToTime(start)} - ${formatMinutesToTime(end)}`;
-    }
-
-    async function generateAutoSchedule() {
-      if (!appState.guru.length || !appState.kelas.length) {
-        showToast('Isi data Mapel, Kelas, dan Guru terlebih dahulu!', 'warning');
-        return;
-      }
-
-      const activeDays = Array.from(document.querySelectorAll('.auto-hari:checked')).map(c => c.value);
-      if (!activeDays.length) {
-        showToast('Pilih minimal 1 hari aktif.', 'warning');
-        return;
-      }
-
-      const jamPerHari = Math.max(1, Number(document.getElementById('autoJamPerHari').value) || 8);
-      const jpPerMapel = Math.max(1, Number(document.getElementById('autoJpPerMapel').value) || 2);
-      const jamMulai = document.getElementById('autoJamMulai').value || '07:00';
-      const durasi = Math.max(15, Number(document.getElementById('autoDurasi').value) || 45);
-
-      if (appState.jadwalSekolah.length > 0) {
-        if (!confirm('Generate otomatis akan mengganti Jadwal Sekolah saat ini dan menyusun ulang Jadwal Kelas & Jadwal Guru. Lanjutkan?')) {
-          return;
+        for (const k of state.kelas) {
+          const slot = state.jadwalSekolah.find(
+            j => j.hari === state.activeHari && Number(j.jamKe) === jp && j.kelas === k.nama
+          );
+          if (slot) {
+            rowsHtml += `
+              <td onclick="openSlotModal('${state.activeHari}', ${jp}, '${waktu}', '${escapeHtml(k.nama)}')"
+                class="p-1.5 border-r border-slate-200 cursor-pointer hover:brightness-95 transition align-top">
+                <div class="p-2 rounded-lg border ${getMapelColorClass(slot.mapel)} h-full">
+                  <div class="font-bold text-xs leading-snug truncate">${escapeHtml(slot.mapel)}</div>
+                  <div class="text-[11px] opacity-80 truncate mt-0.5">${escapeHtml(slot.guru)}</div>
+                </div>
+              </td>
+            `;
+          } else {
+            rowsHtml += `
+              <td onclick="openSlotModal('${state.activeHari}', ${jp}, '${waktu}', '${escapeHtml(k.nama)}')"
+                class="p-1.5 border-r border-slate-200 cursor-pointer hover:bg-indigo-50/60 transition text-center align-middle group">
+                <span class="text-[11px] text-slate-300 group-hover:text-indigo-500 font-medium">+ Isi Slot</span>
+              </td>
+            `;
+          }
         }
+        rowsHtml += `</tr>`;
+      }
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // Generator Jadwal Otomatis Anti-Bentrok
+    async function generateJadwalOtomatis() {
+      if (state.kelas.length === 0 || state.guru.length === 0) {
+        showToast('Pastikan data Kelas dan Guru (beserta mapel & kelas diampu) sudah diisi.', 'warning');
+        return;
       }
 
-      // Kumpulkan semua kebutuhan sesi dari data Guru (Mapel + Checklist Kelas)
+      const jumlahHari = parseInt(document.getElementById('gen-hari').value, 10) || 6;
+      const jpPerHari = parseInt(document.getElementById('gen-jp-per-hari').value, 10) || 8;
+      const targetJp = parseInt(document.getElementById('gen-target-jp').value, 10) || 2;
+      const activeDays = HARI_LIST.slice(0, jumlahHari);
+
+      // Buat daftar tugas (assignments) dari data Guru -> Kelas yang diampu
       const tasks = [];
-      appState.guru.forEach(g => {
-        (g.kelasDiampu || []).forEach(kls => {
-          for (let i = 0; i < jpPerMapel; i++) {
-            tasks.push({ kelas: kls, mapel: g.mapel, guru: g.nama });
+      state.guru.forEach(g => {
+        const kelasList = Array.isArray(g.kelas) ? g.kelas : [];
+        kelasList.forEach(kNama => {
+          // Pastikan kelas masih ada di daftar kelas
+          if (state.kelas.some(k => k.nama === kNama)) {
+            for (let i = 0; i < targetJp; i++) {
+              tasks.push({
+                guru: g.nama,
+                nip: g.nip || '',
+                mapel: g.mapel,
+                kelas: kNama
+              });
+            }
           }
         });
       });
 
-      if (!tasks.length) {
-        showToast('Belum ada guru yang memiliki checklist kelas yang diampu.', 'warning');
+      if (tasks.length === 0) {
+        showToast('Tidak ada penugasan Guru-Kelas yang valid untuk di-generate.', 'warning');
         return;
       }
 
-      // Hitung beban guru agar guru paling sibuk dijadwalkan lebih dulu (anti-deadlock)
-      const teacherLoad = {};
-      tasks.forEach(t => teacherLoad[t.guru] = (teacherLoad[t.guru] || 0) + 1);
-      tasks.sort((a, b) => (teacherLoad[b.guru] - teacherLoad[a.guru]) || (Math.random() - 0.5));
+      // Acak urutan tugas agar distribusi merata
+      for (let i = tasks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tasks[i], tasks[j]] = [tasks[j], tasks[i]];
+      }
 
-      const classBusy = new Set();   // "hari|jam|kelas"
-      const teacherBusy = new Set(); // "hari|jam|guru"
-      const daySubjectCount = {};    // "hari|kelas|mapel" -> agar tersebar merata
       const generated = [];
+      const guruBusy = new Set();  // `${hari}|${jp}|${guru}`
+      const kelasBusy = new Set(); // `${hari}|${jp}|${kelas}`
       let unplaced = 0;
 
-      // Daftar semua slot (hari, jam)
-      const allSlots = [];
-      activeDays.forEach(hari => {
-        for (let jam = 1; jam <= jamPerHari; jam++) {
-          allSlots.push({ hari, jam });
+      // Buat daftar semua slot waktu yang tersedia dan acak hari agar tidak menumpuk di Senin
+      const allTimeSlots = [];
+      for (const hari of activeDays) {
+        for (let jp = 1; jp <= jpPerHari; jp++) {
+          allTimeSlots.push({ hari, jp });
         }
-      });
+      }
 
       for (const task of tasks) {
-        // Prioritaskan hari yang belum memiliki mapel sama untuk kelas tsb, lalu jam paling awal
-        const candidateSlots = allSlots.slice().sort((a, b) => {
-          const countA = daySubjectCount[`${a.hari}|${task.kelas}|${task.mapel}`] || 0;
-          const countB = daySubjectCount[`${b.hari}|${task.kelas}|${task.mapel}`] || 0;
-          if (countA !== countB) return countA - countB;
-          if (a.jam !== b.jam) return a.jam - b.jam;
-          return Math.random() - 0.5;
-        });
-
         let placed = false;
-        for (const slot of candidateSlots) {
-          const cKey = `${slot.hari}|${slot.jam}|${task.kelas}`;
-          const tKey = `${slot.hari}|${slot.jam}|${task.guru}`;
-          if (!classBusy.has(cKey) && !teacherBusy.has(tKey)) {
-            classBusy.add(cKey);
-            teacherBusy.add(tKey);
-            const dsKey = `${slot.hari}|${task.kelas}|${task.mapel}`;
-            daySubjectCount[dsKey] = (daySubjectCount[dsKey] || 0) + 1;
+        // Mulai dari offset acak agar distribusi hari merata
+        const offset = Math.floor(Math.random() * allTimeSlots.length);
+        for (let step = 0; step < allTimeSlots.length; step++) {
+          const { hari, jp } = allTimeSlots[(offset + step) % allTimeSlots.length];
+          const gKey = `${hari}|${jp}|${task.guru}`;
+          const kKey = `${hari}|${jp}|${task.kelas}`;
 
+          if (!guruBusy.has(gKey) && !kelasBusy.has(kKey)) {
+            guruBusy.add(gKey);
+            kelasBusy.add(kKey);
             generated.push({
-              hari: slot.hari,
-              jamKe: slot.jam,
-              waktu: buildTimeSlot(slot.jam, jamMulai, durasi),
+              id: generateId('jdw'),
+              hari,
+              jamKe: jp,
+              waktu: calculateWaktuSlot(jp),
               kelas: task.kelas,
               mapel: task.mapel,
-              guru: task.guru
+              guru: task.guru,
+              nip: task.nip
             });
             placed = true;
             break;
@@ -1112,179 +1452,318 @@
         if (!placed) unplaced++;
       }
 
-      const msg = unplaced > 0
-        ? `Berhasil menyusun ${generated.length} sesi (${unplaced} sesi tidak muat, coba tambah Jam/Hari).`
-        : `Jadwal otomatis berhasil dibuat (${generated.length} sesi anti-bentrok) & tersinkron ke 3 sheet!`;
+      // Urutkan hasil berdasarkan hari, jamKe, kelas
+      generated.sort((a, b) => {
+        const dDiff = HARI_LIST.indexOf(a.hari) - HARI_LIST.indexOf(b.hari);
+        if (dDiff !== 0) return dDiff;
+        if (a.jamKe !== b.jamKe) return a.jamKe - b.jamKe;
+        return a.kelas.localeCompare(b.kelas);
+      });
 
-      await pushToCloud('replace_all_jadwal', { jadwal: generated }, msg);
-    }
-
-    function renderJadwalSekolah() {
-      const tbody = document.getElementById('tbodyJadwalSekolah');
-      const fHari = document.getElementById('filterMasterHari').value;
-      const fKelas = document.getElementById('filterMasterKelas').value;
-
-      const filtered = appState.jadwalSekolah.filter(j =>
-        (!fHari || j.hari === fHari) &&
-        (!fKelas || j.kelas === fKelas)
+      const ok = await sendMutation(
+        { action: 'replaceAllJadwal', items: generated },
+        `Jadwal berhasil di-generate (${generated.length} slot terisi, 0 bentrok).`
       );
 
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada jadwal sekolah. Buat secara manual atau klik Generate Otomatis.</td></tr>`;
-        return;
+      if (ok) {
+        document.getElementById('gen-summary').innerHTML = `
+          <span class="text-emerald-700 font-semibold">Berhasil!</span> ${generated.length} slot terisi, <strong>0 bentrok</strong>${unplaced > 0 ? `, ${unplaced} slot tidak muat (tambah JP/hari).` : '.'}
+        `;
       }
-
-      tbody.innerHTML = filtered.map(j => `
-        <tr class="hover:bg-slate-50 transition">
-          <td class="px-4 py-2.5 font-bold text-slate-800">${esc(j.hari)}</td>
-          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold text-xs">Ke-${esc(j.jamKe)}</span></td>
-          <td class="px-4 py-2.5 text-xs text-slate-500 font-mono">${esc(j.waktu)}</td>
-          <td class="px-4 py-2.5"><span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold text-xs">${esc(j.kelas)}</span></td>
-          <td class="px-4 py-2.5 font-semibold text-slate-800">${esc(j.mapel)}</td>
-          <td class="px-4 py-2.5 text-slate-700">${esc(j.guru)}</td>
-          <td class="no-print px-4 py-2.5 text-right">
-            <button onclick="deleteJadwalRow('${esc(j.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join('');
     }
 
-    // --- 5 & 6. VIEW SELECTOR & RENDER JADWAL KELAS / GURU OTOMATIS ---
-    function renderViewSelectors() {
-      const selK = document.getElementById('selectViewKelas');
-      const curK = selK.value;
-      selK.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
-        appState.kelas.map(k => `<option value="${esc(k.nama)}">${esc(k.nama)}</option>`).join('');
-      if (curK && appState.kelas.some(k => k.nama === curK)) selK.value = curK;
-      else if (!curK && appState.kelas.length) selK.value = appState.kelas[0].nama;
-
-      const selG = document.getElementById('selectViewGuru');
-      const curG = selG.value;
-      selG.innerHTML = `<option value="">-- Pilih Guru --</option>` +
-        appState.guru.map(g => `<option value="${esc(g.nama)}">${esc(g.nama)} — ${esc(g.mapel)}</option>`).join('');
-      if (curG && appState.guru.some(g => g.nama === curG)) selG.value = curG;
-      else if (!curG && appState.guru.length) selG.value = appState.guru[0].nama;
+    function confirmClearAllJadwal() {
+      openConfirmModal(
+        'Kosongkan Semua Jadwal',
+        'Semua data di Jadwal Sekolah, Jadwal Kelas, dan Jadwal Guru akan dihapus permanen. Lanjutkan?',
+        async () => {
+          await sendMutation({ action: 'replaceAllJadwal', items: [] }, 'Semua jadwal berhasil dikosongkan.');
+        }
+      );
     }
 
-    function renderJadwalKelas() {
-      const kelas = document.getElementById('selectViewKelas').value;
-      const box = document.getElementById('containerJadwalKelas');
+    // Modal Edit Manual Slot
+    function openSlotModal(hari, jamKe, waktu, kelas) {
+      state.editingSlot = { hari, jamKe, waktu, kelas };
+      document.getElementById('modal-slot-info').textContent = `${hari} • Jam Ke-${jamKe} (${waktu}) • Kelas ${kelas}`;
 
-      if (!kelas) {
-        box.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">Pilih kelas terlebih dahulu untuk menampilkan jadwal otomatis.</p>`;
+      const select = document.getElementById('modal-slot-guru');
+      const existing = state.jadwalSekolah.find(
+        j => j.hari === hari && Number(j.jamKe) === Number(jamKe) && j.kelas === kelas
+      );
+
+      // Urutkan guru yang mengampu kelas ini di bagian atas
+      const sortedGuru = [...state.guru].sort((a, b) => {
+        const aMatch = (a.kelas || []).includes(kelas) ? 0 : 1;
+        const bMatch = (b.kelas || []).includes(kelas) ? 0 : 1;
+        return aMatch - bMatch || a.nama.localeCompare(b.nama);
+      });
+
+      select.innerHTML = `<option value="">-- Pilih Guru --</option>` + sortedGuru.map(g => {
+        const isAssigned = (g.kelas || []).includes(kelas);
+        const star = isAssigned ? '★ ' : '';
+        return `<option value="${escapeHtml(g.id)}">${star}${escapeHtml(g.nama)} — ${escapeHtml(g.mapel)}</option>`;
+      }).join('');
+
+      if (existing) {
+        const matchedGuru = state.guru.find(g => g.nama === existing.guru && g.mapel === existing.mapel) ||
+          state.guru.find(g => g.nama === existing.guru);
+        if (matchedGuru) select.value = matchedGuru.id;
+        document.getElementById('modal-slot-delete-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('modal-slot-delete-btn').classList.add('hidden');
+      }
+
+      checkSlotConflict();
+      document.getElementById('modal-slot').classList.remove('hidden');
+    }
+
+    function closeSlotModal() {
+      document.getElementById('modal-slot').classList.add('hidden');
+      state.editingSlot = null;
+    }
+
+    function checkSlotConflict() {
+      const conflictBox = document.getElementById('modal-slot-conflict');
+      const conflictText = document.getElementById('modal-slot-conflict-text');
+      const saveBtn = document.getElementById('modal-slot-save-btn');
+      const guruId = document.getElementById('modal-slot-guru').value;
+
+      if (!guruId || !state.editingSlot) {
+        conflictBox.classList.add('hidden');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
         return;
       }
 
-      const items = appState.jadwalSekolah.filter(j => j.kelas === kelas);
-      if (!items.length) {
-        box.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">Belum ada jadwal untuk kelas <strong>${esc(kelas)}</strong>. Selesaikan Jadwal Sekolah terlebih dahulu.</p>`;
+      const guru = state.guru.find(g => g.id === guruId);
+      if (!guru) return;
+
+      const { hari, jamKe, kelas } = state.editingSlot;
+      const bentrok = state.jadwalSekolah.find(
+        j => j.hari === hari && Number(j.jamKe) === Number(jamKe) && j.guru === guru.nama && j.kelas !== kelas
+      );
+
+      if (bentrok) {
+        conflictText.textContent = `BENTROK! ${guru.nama} sudah terjadwal mengajar di kelas ${bentrok.kelas} pada ${hari} Jam Ke-${jamKe}.`;
+        conflictBox.classList.remove('hidden');
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        conflictBox.classList.add('hidden');
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    async function handleSaveSlot() {
+      if (!state.editingSlot) return;
+      const guruId = document.getElementById('modal-slot-guru').value;
+      if (!guruId) {
+        showToast('Silakan pilih guru terlebih dahulu.', 'warning');
+        return;
+      }
+      const guru = state.guru.find(g => g.id === guruId);
+      if (!guru) return;
+
+      const { hari, jamKe, waktu, kelas } = state.editingSlot;
+      const item = {
+        id: generateId('jdw'),
+        hari,
+        jamKe: Number(jamKe),
+        waktu,
+        kelas,
+        mapel: guru.mapel,
+        guru: guru.nama,
+        nip: guru.nip || ''
+      };
+
+      const ok = await sendMutation({ action: 'saveJadwalSlot', item }, 'Slot jadwal berhasil disimpan.');
+      if (ok) closeSlotModal();
+    }
+
+    async function handleDeleteSlot() {
+      if (!state.editingSlot) return;
+      const { hari, jamKe, kelas } = state.editingSlot;
+      const ok = await sendMutation({ action: 'deleteJadwalSlot', hari, jamKe: Number(jamKe), kelas }, 'Slot jadwal dikosongkan.');
+      if (ok) closeSlotModal();
+    }
+
+    // ==================== 5. LOGIKA JADWAL KELAS ====================
+    function syncJadwalKelasDropdown() {
+      const select = document.getElementById('select-jadwal-kelas');
+      const current = select.value;
+      select.innerHTML = `<option value="">-- Pilih Kelas --</option>` +
+        state.kelas.map(k => `<option value="${escapeHtml(k.nama)}">${escapeHtml(k.nama)}</option>`).join('');
+      if (current && state.kelas.some(k => k.nama === current)) {
+        select.value = current;
+      } else if (state.kelas.length > 0 && !current) {
+        select.value = state.kelas[0].nama;
+      }
+    }
+
+    function renderJadwalKelasView() {
+      const kelasNama = document.getElementById('select-jadwal-kelas').value;
+      const headerEl = document.getElementById('jadwal-kelas-header');
+      const contentEl = document.getElementById('jadwal-kelas-content');
+
+      if (!kelasNama) {
+        headerEl.innerHTML = '';
+        contentEl.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">Pilih kelas untuk menampilkan jadwal mingguan.</div>`;
         return;
       }
 
-      const daysPresent = HARI_LIST.filter(h => items.some(x => x.hari === h));
-      box.innerHTML = `
-        <div class="mb-4 pb-3 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h4 class="text-lg font-extrabold text-slate-900">Jadwal Kelas: ${esc(kelas)}</h4>
-            <p class="text-xs text-slate-500">Total ${items.length} Jam Pelajaran per minggu</p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">Otomatis</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          ${daysPresent.map(hari => {
-            const daily = items.filter(x => x.hari === hari).sort((a, b) => a.jamKe - b.jamKe);
-            return `
-              <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50/50">
-                <div class="bg-slate-800 text-white px-4 py-2 font-bold text-sm flex justify-between items-center">
-                  <span>${esc(hari)}</span>
-                  <span class="text-[11px] font-normal text-slate-300">${daily.length} JP</span>
-                </div>
-                <div class="divide-y divide-slate-200 bg-white">
-                  ${daily.map(d => `
-                    <div class="p-3 flex items-start gap-3">
-                      <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-700 flex flex-col items-center justify-center shrink-0">
-                        <span class="text-[10px] leading-none">Jam</span>
-                        <span class="font-extrabold text-sm leading-tight">${esc(d.jamKe)}</span>
-                      </div>
-                      <div class="min-w-0 flex-1">
-                        <div class="font-bold text-slate-900 text-sm truncate">${esc(d.mapel)}</div>
-                        <div class="text-xs text-slate-600 truncate"><i class="fa-solid fa-user-tie mr-1 text-slate-400"></i>${esc(d.guru)}</div>
-                        <div class="text-[11px] text-slate-400 font-mono mt-0.5">${esc(d.waktu)}</div>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
+      const source = state.jadwalSekolah.length > 0 ? state.jadwalSekolah : state.jadwalKelas;
+      const items = source.filter(j => j.kelas === kelasNama);
+      const maxJp = Math.max(8, ...items.map(j => Number(j.jamKe) || 0));
+
+      headerEl.innerHTML = `
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Jadwal Pelajaran Kelas ${escapeHtml(kelasNama)}</h3>
+          <p class="text-xs text-slate-500">Total Beban Belajar: <strong>${items.length} Jam Pelajaran (JP)</strong> / minggu</p>
         </div>
       `;
+
+      let html = `
+        <table class="w-full text-left border-collapse min-w-[680px] border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-slate-900 text-white text-xs uppercase">
+            <tr>
+              <th class="py-3 px-3 w-28 border-r border-slate-700">Jam / Waktu</th>
+              ${HARI_LIST.map(h => `<th class="py-3 px-3 text-center border-r border-slate-700">${h}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-xs">
+      `;
+
+      for (let jp = 1; jp <= maxJp; jp++) {
+        const sampleSlot = items.find(j => Number(j.jamKe) === jp);
+        const waktu = sampleSlot ? sampleSlot.waktu : calculateWaktuSlot(jp);
+        html += `<tr>`;
+        html += `
+          <td class="py-2.5 px-3 bg-slate-50 border-r border-slate-200">
+            <div class="font-bold text-slate-800">Jam Ke-${jp}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(waktu)}</div>
+          </td>
+        `;
+        for (const hari of HARI_LIST) {
+          const slot = items.find(j => j.hari === hari && Number(j.jamKe) === jp);
+          if (slot) {
+            html += `
+              <td class="p-1.5 border-r border-slate-200 align-top">
+                <div class="p-2 rounded-lg border ${getMapelColorClass(slot.mapel)}">
+                  <div class="font-bold leading-snug">${escapeHtml(slot.mapel)}</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${escapeHtml(slot.guru)}</div>
+                </div>
+              </td>
+            `;
+          } else {
+            html += `<td class="p-2 border-r border-slate-200 text-center text-slate-300">-</td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+
+      html += `</tbody></table>`;
+      contentEl.innerHTML = html;
     }
 
-    function renderJadwalGuru() {
-      const guruNama = document.getElementById('selectViewGuru').value;
-      const box = document.getElementById('containerJadwalGuru');
+    // ==================== 6. LOGIKA JADWAL GURU ====================
+    function syncJadwalGuruDropdown() {
+      const select = document.getElementById('select-jadwal-guru');
+      const current = select.value;
+      select.innerHTML = `<option value="">-- Pilih Guru --</option>` +
+        state.guru.map(g => `<option value="${escapeHtml(g.nama)}">${escapeHtml(g.nama)} (NIP. ${escapeHtml(g.nip || '-')})</option>`).join('');
+      if (current && state.guru.some(g => g.nama === current)) {
+        select.value = current;
+      } else if (state.guru.length > 0 && !current) {
+        select.value = state.guru[0].nama;
+      }
+    }
+
+    function renderJadwalGuruView() {
+      const guruNama = document.getElementById('select-jadwal-guru').value;
+      const infoEl = document.getElementById('jadwal-guru-info');
+      const contentEl = document.getElementById('jadwal-guru-content');
 
       if (!guruNama) {
-        box.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">Pilih guru terlebih dahulu untuk menampilkan jadwal mengajar otomatis.</p>`;
+        infoEl.innerHTML = '';
+        contentEl.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">Pilih guru untuk menampilkan jadwal mengajar mingguan.</div>`;
         return;
       }
 
-      const guruObj = appState.guru.find(g => g.nama === guruNama);
-      const items = appState.jadwalSekolah.filter(j => j.guru === guruNama);
+      const guruObj = state.guru.find(g => g.nama === guruNama) || { nama: guruNama, nip: '-', mapel: '-' };
+      const source = state.jadwalSekolah.length > 0 ? state.jadwalSekolah : state.jadwalGuru;
+      const items = source.filter(j => j.guru === guruNama);
+      const maxJp = Math.max(8, ...items.map(j => Number(j.jamKe) || 0));
 
-      if (!items.length) {
-        box.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">Belum ada jadwal mengajar untuk <strong>${esc(guruNama)}</strong>. Selesaikan Jadwal Sekolah terlebih dahulu.</p>`;
-        return;
-      }
-
-      const daysPresent = HARI_LIST.filter(h => items.some(x => x.hari === h));
-      box.innerHTML = `
-        <div class="mb-4 pb-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      infoEl.innerHTML = `
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 class="text-lg font-extrabold text-slate-900">${esc(guruNama)}</h4>
-            <p class="text-xs text-slate-500">NIP: <span class="font-mono">${esc(guruObj?.nip || '-')}</span> &bull; Mapel: <span class="font-semibold text-slate-700">${esc(guruObj?.mapel || '-')}</span></p>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(guruObj.nama)}</h3>
+            <p class="text-xs text-slate-600 mt-0.5">NIP. ${escapeHtml(guruObj.nip || '-')} • Mata Pelajaran: <strong>${escapeHtml(guruObj.mapel || '-')}</strong></p>
           </div>
-          <span class="self-start sm:self-auto px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Total Beban: ${items.length} JP / Minggu</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          ${daysPresent.map(hari => {
-            const daily = items.filter(x => x.hari === hari).sort((a, b) => a.jamKe - b.jamKe);
-            return `
-              <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50/50">
-                <div class="bg-emerald-800 text-white px-4 py-2 font-bold text-sm flex justify-between items-center">
-                  <span>${esc(hari)}</span>
-                  <span class="text-[11px] font-normal text-emerald-200">${daily.length} JP</span>
-                </div>
-                <div class="divide-y divide-slate-200 bg-white">
-                  ${daily.map(d => `
-                    <div class="p-3 flex items-start gap-3">
-                      <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center shrink-0">
-                        <span class="text-[10px] leading-none">Jam</span>
-                        <span class="font-extrabold text-sm leading-tight">${esc(d.jamKe)}</span>
-                      </div>
-                      <div class="min-w-0 flex-1">
-                        <div class="flex items-center justify-between gap-2">
-                          <span class="font-bold text-slate-900 text-sm truncate">${esc(d.kelas)}</span>
-                          <span class="text-[11px] text-slate-400 font-mono shrink-0">${esc(d.waktu)}</span>
-                        </div>
-                        <div class="text-xs text-slate-600 mt-0.5">${esc(d.mapel)}</div>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-          }).join('')}
+          <div class="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-center shrink-0">
+            <div class="text-[11px] font-medium text-slate-500">Total Mengajar</div>
+            <div class="text-lg font-extrabold text-indigo-600">${items.length} JP <span class="text-xs font-normal text-slate-500">/ minggu</span></div>
+          </div>
         </div>
       `;
+
+      let html = `
+        <table class="w-full text-left border-collapse min-w-[680px] border border-slate-200 rounded-xl overflow-hidden">
+          <thead class="bg-slate-900 text-white text-xs uppercase">
+            <tr>
+              <th class="py-3 px-3 w-28 border-r border-slate-700">Jam / Waktu</th>
+              ${HARI_LIST.map(h => `<th class="py-3 px-3 text-center border-r border-slate-700">${h}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-xs">
+      `;
+
+      for (let jp = 1; jp <= maxJp; jp++) {
+        const sampleSlot = items.find(j => Number(j.jamKe) === jp);
+        const waktu = sampleSlot ? sampleSlot.waktu : calculateWaktuSlot(jp);
+        html += `<tr>`;
+        html += `
+          <td class="py-2.5 px-3 bg-slate-50 border-r border-slate-200">
+            <div class="font-bold text-slate-800">Jam Ke-${jp}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(waktu)}</div>
+          </td>
+        `;
+        for (const hari of HARI_LIST) {
+          const slot = items.find(j => j.hari === hari && Number(j.jamKe) === jp);
+          if (slot) {
+            html += `
+              <td class="p-1.5 border-r border-slate-200 align-top">
+                <div class="p-2 rounded-lg border ${getMapelColorClass(slot.mapel)}">
+                  <div class="font-bold leading-snug">Kelas ${escapeHtml(slot.kelas)}</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">${escapeHtml(slot.mapel)}</div>
+                </div>
+              </td>
+            `;
+          } else {
+            html += `<td class="p-2 border-r border-slate-200 text-center text-slate-300">-</td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+
+      html += `</tbody></table>`;
+      contentEl.innerHTML = html;
     }
 
-    // ===================== INISIALISASI & POLLING 4 DETIK =====================
+    // ==================== INISIALISASI APLIKASI ====================
     window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
       switchTab('mapel');
-      pullFromCloud();
-      setInterval(pullFromCloud, SYNC_INTERVAL_MS);
+
+      if (!isGasUrlConfigured()) {
+        document.getElementById('gas-warning-banner').classList.remove('hidden');
+        updateSyncStatusUI('warning');
+      } else {
+        fetchAllData();
+        setInterval(fetchAllData, SYNC_INTERVAL_MS);
+      }
     });
   </script>
 </body>
